@@ -407,7 +407,7 @@ export default function App() {
             </div>
 
             <a
-              href="/apna-kirana-standalone.html"
+              href={`${import.meta.env.BASE_URL}apna-kirana-standalone.html`}
               download="index.html"
               className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[var(--ak-gold)] bg-[var(--ak-gold-soft)] text-[var(--ak-gold-ink)] px-2.5 py-1.5 font-semibold whitespace-nowrap shrink-0"
             >
