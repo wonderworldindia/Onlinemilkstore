@@ -1,0 +1,270 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =====================================================================
+   Kamal Doodh Bhandar v5.0 Pro — 4-Theme Design Token System
+   Themes: royal-blue (default), royal-purple, light, dark
+   ===================================================================== */
+
+:root,
+html[data-theme="royal-blue"] {
+  --kdb-bg: #F3F5FA;
+  --kdb-bg-subtle: #E9EEF7;
+  --kdb-surface: #FFFFFF;
+  --kdb-surface-glass: rgba(255, 255, 255, 0.84);
+  --kdb-surface-alt: #EDF1F8;
+  --kdb-border: #D8DFEC;
+  --kdb-border-strong: #B8C4DA;
+  --kdb-ink: #0D1B33;
+  --kdb-ink-muted: #4A5A75;
+  --kdb-ink-soft: #64748B;
+  --kdb-brand: #0F2B5B;
+  --kdb-brand-hover: #173B7A;
+  --kdb-brand-ink: #FFFFFF;
+  --kdb-accent: #C89328;
+  --kdb-accent-soft: #FBF3DE;
+  --kdb-accent-ink: #7A540E;
+  --kdb-hero-from: #0A1D3E;
+  --kdb-hero-to: #163B74;
+  --kdb-ok: #15803D;
+  --kdb-ok-soft: #ECFDF3;
+  --kdb-warn: #B45309;
+  --kdb-warn-soft: #FFFBEB;
+  --kdb-bad: #B91C1C;
+  --kdb-bad-soft: #FEF2F2;
+  --kdb-wa: #128C4A;
+  --kdb-wa-hover: #0E703B;
+  --kdb-shadow: 0 1px 2px rgba(13, 27, 51, 0.05), 0 8px 24px -12px rgba(13, 27, 51, 0.12);
+}
+
+html[data-theme="royal-purple"] {
+  --kdb-bg: #F6F4FA;
+  --kdb-bg-subtle: #EDE8F5;
+  --kdb-surface: #FFFFFF;
+  --kdb-surface-glass: rgba(255, 255, 255, 0.85);
+  --kdb-surface-alt: #F1ECF8;
+  --kdb-border: #DED6EC;
+  --kdb-border-strong: #C2B5DC;
+  --kdb-ink: #1F1235;
+  --kdb-ink-muted: #584673;
+  --kdb-ink-soft: #705D8B;
+  --kdb-brand: #441E72;
+  --kdb-brand-hover: #582A91;
+  --kdb-brand-ink: #FFFFFF;
+  --kdb-accent: #C7922A;
+  --kdb-accent-soft: #FDF4E0;
+  --kdb-accent-ink: #78520E;
+  --kdb-hero-from: #2A104B;
+  --kdb-hero-to: #4D2480;
+  --kdb-ok: #15803D;
+  --kdb-ok-soft: #ECFDF3;
+  --kdb-warn: #B45309;
+  --kdb-warn-soft: #FFFBEB;
+  --kdb-bad: #B91C1C;
+  --kdb-bad-soft: #FEF2F2;
+  --kdb-wa: #128C4A;
+  --kdb-wa-hover: #0E703B;
+  --kdb-shadow: 0 1px 2px rgba(31, 18, 53, 0.05), 0 8px 24px -12px rgba(31, 18, 53, 0.13);
+}
+
+html[data-theme="light"] {
+  --kdb-bg: #FAF9F6;
+  --kdb-bg-subtle: #F2EFE9;
+  --kdb-surface: #FFFFFF;
+  --kdb-surface-glass: rgba(255, 255, 255, 0.86);
+  --kdb-surface-alt: #F4F1EB;
+  --kdb-border: #E4DFD5;
+  --kdb-border-strong: #CBC3B4;
+  --kdb-ink: #1C1917;
+  --kdb-ink-muted: #57534E;
+  --kdb-ink-soft: #78716C;
+  --kdb-brand: #1C1917;
+  --kdb-brand-hover: #2E2925;
+  --kdb-brand-ink: #FAF9F6;
+  --kdb-accent: #A97214;
+  --kdb-accent-soft: #F9F0DC;
+  --kdb-accent-ink: #724B0A;
+  --kdb-hero-from: #231F1B;
+  --kdb-hero-to: #3B332A;
+  --kdb-ok: #15803D;
+  --kdb-ok-soft: #ECFDF3;
+  --kdb-warn: #B45309;
+  --kdb-warn-soft: #FFFBEB;
+  --kdb-bad: #B91C1C;
+  --kdb-bad-soft: #FEF2F2;
+  --kdb-wa: #128C4A;
+  --kdb-wa-hover: #0E703B;
+  --kdb-shadow: 0 1px 2px rgba(28, 25, 23, 0.05), 0 8px 24px -12px rgba(28, 25, 23, 0.1);
+}
+
+html[data-theme="dark"],
+html.dark {
+  color-scheme: dark;
+  --kdb-bg: #0D111A;
+  --kdb-bg-subtle: #121826;
+  --kdb-surface: #161E2E;
+  --kdb-surface-glass: rgba(22, 30, 46, 0.86);
+  --kdb-surface-alt: #1C263A;
+  --kdb-border: #2A364F;
+  --kdb-border-strong: #3B4B6B;
+  --kdb-ink: #F1F5F9;
+  --kdb-ink-muted: #B6C2D6;
+  --kdb-ink-soft: #8B9BB5;
+  --kdb-brand: #E5B54F;
+  --kdb-brand-hover: #F0C66B;
+  --kdb-brand-ink: #0D111A;
+  --kdb-accent: #E5B54F;
+  --kdb-accent-soft: rgba(229, 181, 79, 0.15);
+  --kdb-accent-ink: #F6D585;
+  --kdb-hero-from: #0A111F;
+  --kdb-hero-to: #17233D;
+  --kdb-ok: #4ADE80;
+  --kdb-ok-soft: rgba(74, 222, 128, 0.14);
+  --kdb-warn: #FBBF24;
+  --kdb-warn-soft: rgba(251, 191, 36, 0.14);
+  --kdb-bad: #F87171;
+  --kdb-bad-soft: rgba(248, 113, 113, 0.14);
+  --kdb-wa: #22C55E;
+  --kdb-wa-hover: #16A34A;
+  --kdb-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+}
+
+@layer base {
+  html {
+    background-color: var(--kdb-bg);
+    color: var(--kdb-ink);
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--kdb-bg);
+    color: var(--kdb-ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  html.dark body {
+    letter-spacing: 0.01em;
+  }
+
+  .font-display {
+    font-family: 'Fraunces', 'Noto Sans Devanagari', Georgia, serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.kdb-card {
+  background-color: var(--kdb-surface);
+  border: 1px solid var(--kdb-border);
+  box-shadow: var(--kdb-shadow);
+}
+
+.kdb-glass {
+  background-color: var(--kdb-surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.kdb-hero-surface {
+  background: linear-gradient(125deg, var(--kdb-hero-from) 0%, var(--kdb-hero-to) 100%);
+}
+
+.kdb-btn-primary {
+  background-color: var(--kdb-brand);
+  color: var(--kdb-brand-ink);
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.kdb-btn-primary:hover:not(:disabled) {
+  background-color: var(--kdb-brand-hover);
+}
+.kdb-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.kdb-btn-wa {
+  background-color: var(--kdb-wa);
+  color: #FFFFFF;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.kdb-btn-wa:hover:not(:disabled) {
+  background-color: var(--kdb-wa-hover);
+}
+
+.kdb-input {
+  background-color: var(--kdb-surface);
+  border: 1px solid var(--kdb-border);
+  color: var(--kdb-ink);
+}
+.kdb-input:focus {
+  outline: none;
+  border-color: var(--kdb-accent);
+  box-shadow: 0 0 0 3px var(--kdb-accent-soft);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Shimmer utility for transitions & voice listening feedback */
+@keyframes kdb-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.kdb-shimmer {
+  background: linear-gradient(90deg, var(--kdb-surface-alt) 25%, var(--kdb-border) 50%, var(--kdb-surface-alt) 75%);
+  background-size: 200% 100%;
+  animation: kdb-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kdb-shimmer {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print styles for Thermal Receipts (58mm/80mm), A4 Z-Report, and SKU Labels */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-area {
+    position: static !important;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .thermal-58 {
+    width: 58mm !important;
+    font-size: 10px !important;
+  }
+  .thermal-80 {
+    width: 80mm !important;
+    font-size: 11px !important;
+  }
+}

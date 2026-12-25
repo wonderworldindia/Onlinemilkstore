@@ -1,0 +1,6 @@
+{
+  "name": "Kamal Doodh Bhandar",
+  "description": "कमल दूध भण्डार — Pure Dairy, Fresh Sweets, Daily Milk Khata Calendar, POS Billing & Business Suite. Wonder World Project — Vishwa Tech Group, Agra.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#133364"/>
+      <stop offset="100%" stop-color="#0A1A36"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6D377"/>
+      <stop offset="100%" stop-color="#C9942A"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="192" fill="none" stroke="url(#gold)" stroke-width="6" opacity="0.45"/>
+  <!-- Heritage lotus (Kamal) petals -->
+  <path d="M256 122 C288 170 296 226 256 276 C216 226 224 170 256 122 Z" fill="url(#gold)"/>
+  <path d="M174 168 C222 186 248 228 242 282 C194 268 164 222 174 168 Z" fill="url(#gold)" opacity="0.88"/>
+  <path d="M338 168 C290 186 264 228 270 282 C318 268 348 222 338 168 Z" fill="url(#gold)" opacity="0.88"/>
+  <!-- Pure milk drop & vessel base -->
+  <path d="M148 296 C192 282 320 282 364 296 C348 352 308 386 256 386 C204 386 164 352 148 296 Z" fill="#FAF7F0"/>
+  <ellipse cx="256" cy="296" rx="108" ry="18" fill="#E8DCC4"/>
+  <text x="256" y="348" text-anchor="middle" font-family="serif" font-size="38" font-weight="700" fill="#0F264A">KDB</text>
+</svg>
