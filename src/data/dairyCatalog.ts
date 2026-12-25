@@ -1,7 +1,7 @@
 import { CategoryMeta, DairyHubState, DairyProduct } from '../types/dairy';
 import { DAIRY_SVGS } from './dairySvgArt';
 
-const publicAsset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\\/+/, '')}`;
+const publicAsset = (path: string) => `${import.meta.env.BASE_URL}${path.startsWith('/') ? path.slice(1) : path}`;
 
 export const BRAND_INFO = {
   brandName: 'Kamal Doodh Bhandar',
