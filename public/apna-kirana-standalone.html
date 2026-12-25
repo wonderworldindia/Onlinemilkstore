@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="hi" data-theme="blue-purple">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kamal Doodh Bhandar — Dairy Products Hub | Vishwa Tech Group</title>
+<meta name="description" content="Complete 30-product dairy catalog with pack-size variants, bilingual Hindi/English support, SpeechSynthesis narration, HD image prompt manager, Admin UP/Agra rate editor & WhatsApp ordering. Powered by Vishwa Tech Group." />
+<meta name="theme-color" content="#1D3587" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231D3587'/%3E%3Cpath d='M32 14c-8 11-14 19-14 27a14 14 0 0 0 28 0c0-8-6-16-14-27z' fill='%23FFFFFF'/%3E%3Cpath d='M25 41c0 4 3 7 7 7' stroke='%23EAB308' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Kamal%20Doodh%20Bhandar%20%E2%80%94%20Dairy%20Products%20Hub%22%2C%22short_name%22%3A%22Kamal%20Dairy%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F6F7FC%22%2C%22theme_color%22%3A%22%231D3587%22%7D" />
+<style>
+:root{
+  --bg:#F6F7FC;--surface:#FFFFFF;--surface-soft:#EEF1FB;--border:#DCE1F4;
+  --text:#131B38;--muted:#525F85;--primary:#1D3587;--purple:#6B21A8;
+  --gold:#B45309;--gold-bg:#FEF3C7;--gold-ring:#F59E0B;--wa:#15803D;
+  --danger:#B91C1C;--hero:linear-gradient(135deg,#1D3587 0%,#4C1D95 58%,#6B21A8 100%);
+  --shadow:0 8px 24px -10px rgba(29,53,135,.16);
+}
+[data-theme="royal-blue"]{
+  --bg:#F2F6FC;--surface:#FFFFFF;--surface-soft:#E7EFFB;--border:#CEDCF4;
+  --text:#0F1E3D;--muted:#4B5E80;--primary:#0F3482;--purple:#1D4ED8;
+  --hero:linear-gradient(135deg,#0B2358 0%,#1E40AF 65%,#2563EB 100%);
+}
+[data-theme="light"]{
+  --bg:#FAFAFC;--surface:#FFFFFF;--surface-soft:#F1F2F7;--border:#E2E5EF;
+  --text:#181D31;--muted:#5C657D;--primary:#1E3A8A;--purple:#5B21B6;
+  --hero:linear-gradient(135deg,#1E3A8A 0%,#3B4D9B 60%,#5B21B6 100%);
+}
+[data-theme="dark"]{
+  --bg:#0B1020;--surface:#131B33;--surface-soft:#1B2544;--border:#2B3863;
+  --text:#F3F6FF;--muted:#A7B5DC;--primary:#60A5FA;--purple:#C084FC;
+  --gold:#FBBF24;--gold-bg:#3B2A09;--gold-ring:#D97706;--wa:#22C55E;
+  --danger:#F87171;--hero:linear-gradient(135deg,#0F1C44 0%,#2E1065 60%,#4C1D95 100%);
+  --shadow:0 12px 28px -10px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Devanagari',sans-serif;background:var(--bg);color:var(--text);line-height:1.45;padding-bottom:74px}
+@media(min-width:900px){body{padding-bottom:0}}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+.container{max-width:1280px;margin:0 auto;padding:0 16px}
+.topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;height:66px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:40px;height:40px;border-radius:12px;background:var(--hero);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;flex-shrink:0;box-shadow:0 4px 12px rgba(29,53,135,.25)}
+.brand-title{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-tabs{display:none;gap:4px;background:var(--surface-soft);padding:4px;border-radius:12px;border:1px solid var(--border)}
+@media(min-width:900px){.nav-tabs{display:flex}}
+.nav-tab{border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:9px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.nav-tab.active{background:var(--surface);color:var(--primary);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:7px 12px;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,background .15s}
+.btn:hover{background:var(--surface-soft)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--primary);color:#fff;border-color:transparent}
+.btn-primary:hover{filter:brightness(1.08);background:var(--primary)}
+.btn-purple{background:var(--purple);color:#fff;border-color:transparent}
+.btn-purple:hover{filter:brightness(1.08);background:var(--purple)}
+.btn-wa{background:var(--wa);color:#fff;border-color:transparent}
+.btn-wa:hover{filter:brightness(1.08);background:var(--wa)}
+.btn-danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,transparent)}
+.btn-sm{padding:5px 9px;font-size:12px;border-radius:8px}
+.subbar{border-bottom:1px solid var(--border);background:var(--surface-soft);padding:6px 0;font-size:12px}
+.subbar-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.hero{background:var(--hero);color:#fff;border-radius:20px;padding:28px 24px;margin:18px 0;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero h1{margin:0 0 8px;font-size:clamp(22px,3.2vw,34px);line-height:1.18;font-weight:800}
+.hero p{margin:0 0 16px;color:rgba(255,255,255,.88);max-width:660px;font-size:14px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-bottom:16px;color:#FDE68A;font-weight:600}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+@media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 16px}
+.stat-v{font-size:20px;font-weight:800;color:var(--primary)}
+.stat-l{font-size:12px;color:var(--muted)}
+.controls{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
+.controls-top{display:flex;flex-wrap:wrap;gap:10px}
+.input,.select,.textarea{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 11px;outline:none;width:100%}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--primary)}
+.cat-strip{display:flex;flex-wrap:wrap;gap:8px}
+.cat-btn{border:1px solid var(--border);background:var(--surface-soft);color:var(--text);padding:7px 12px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+.cat-btn.active{background:var(--primary);color:#fff;border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:border-color .15s}
+.card.featured{border-color:var(--gold-ring);box-shadow:0 0 0 1px var(--gold-ring),var(--shadow)}
+.card-img-wrap{position:relative;aspect-ratio:4/3;background:var(--surface-soft);overflow:hidden}
+.card-img{width:100%;height:100%;object-fit:cover;display:block}
+.sku-tag{position:absolute;top:8px;left:8px;background:rgba(15,23,42,.82);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px}
+.feat-tag{position:absolute;top:8px;right:8px;background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-ring);font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px}
+.img-swap-btn{position:absolute;bottom:8px;right:8px;background:rgba(15,23,42,.78);color:#fff;border:0;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:600;cursor:pointer}
+.card-body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card-title{font-size:15px;font-weight:800;margin:0}
+.card-desc{font-size:12.5px;color:var(--muted);margin:0}
+.variant-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.var-btn{border:1px solid var(--border);background:var(--surface-soft);color:var(--text);padding:4px 9px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+.var-btn.active{background:var(--purple);color:#fff;border-color:transparent}
+.price-row{display:flex;align-items:baseline;gap:8px;margin-top:auto;padding-top:4px}
+.price{font-size:20px;font-weight:800;color:var(--primary)}
+.mrp{font-size:13px;color:var(--muted);text-decoration:line-through}
+.save{font-size:11.5px;font-weight:700;color:var(--wa)}
+.card-actions{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;margin-top:4px}
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--surface-soft);font-weight:700;color:var(--muted);font-size:12px}
+.prompt-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:flex-start}
+.prompt-thumb{width:76px;height:57px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid var(--border)}
+.prompt-txt{font-size:12px;color:var(--muted);margin:6px 0 8px}
+.drawer-bg,.modal-bg{position:fixed;inset:0;background:rgba(10,15,30,.58);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+.drawer-bg.open{display:flex;justify-content:flex-end;padding:0}
+.modal-bg.open{display:flex}
+.drawer{background:var(--surface);width:min(440px,100%);height:100vh;display:flex;flex-direction:column;box-shadow:-12px 0 36px rgba(0,0,0,.25)}
+.modal{background:var(--surface);width:min(640px,100%);max-height:90vh;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border)}
+.panel-hd{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel-bd{padding:16px;overflow-y:auto;flex:1}
+.panel-ft{padding:14px 16px;border-top:1px solid var(--border);background:var(--surface-soft)}
+.cart-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);align-items:center}
+.slot-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.slot-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px;border-radius:10px;font-weight:700;font-size:12.5px;cursor:pointer}
+.slot-btn.active{border-color:var(--primary);background:var(--surface-soft);color:var(--primary)}
+.mob-nav{position:fixed;bottom:0;left:0;right:0;height:62px;background:var(--surface);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);z-index:45}
+@media(min-width:900px){.mob-nav{display:none}}
+.mob-btn{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.mob-btn.active{color:var(--primary)}
+.footer{margin-top:34px;border-top:1px solid var(--border);background:var(--surface);padding:20px 0;font-size:12.5px;color:var(--muted)}
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;z-index:80;box-shadow:0 10px 24px rgba(0,0,0,.3);display:none}
+.toast.show{display:block}
+.print-section{background:#fff;color:#0F172A;border:1px solid #DCE1F4;border-radius:16px;padding:20px}
+@media print{
+  body{background:#fff!important;color:#000!important;padding:0!important}
+  .no-print,.topbar,.subbar,.mob-nav,.footer,.toast{display:none!important}
+  .container{max-width:none;padding:0}
+  .print-section{border:0;border-radius:0;padding:0}
+  .print-cat{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="container topbar-in">
+    <div class="brand">
+      <div class="brand-mark">KD</div>
+      <div style="min-width:0">
+        <div class="brand-title" id="hdr-title">Kamal Doodh Bhandar — Dairy Products Hub</div>
+        <div class="brand-sub" id="hdr-sub">Powered by Vishwa Tech Group • Guided by Vishwendra Sir</div>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="Primary">
+      <button class="nav-tab active" data-tab="catalog" onclick="setTab('catalog')">Catalog (30)</button>
+      <button class="nav-tab" data-tab="admin" onclick="setTab('admin')">Admin &amp; Rates</button>
+      <button class="nav-tab" data-tab="prompts" onclick="setTab('prompts')">HD Prompts</button>
+      <button class="nav-tab" data-tab="print" onclick="setTab('print')">PDF Print</button>
+    </nav>
+    <div class="actions">
+      <button class="btn" onclick="openCart()" id="cart-btn">Cart (<span id="cart-count">0</span>)</button>
+    </div>
+  </div>
+</header>
+
+<div class="subbar no-print">
+  <div class="container subbar-in">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-sm" onclick="toggleLang()" id="lang-btn">English / हिन्दी</button>
+      <label style="display:inline-flex;align-items:center;gap:6px;color:var(--muted)">
+        <span id="speed-lbl">Speech Speed</span>
+        <input type="range" id="speech-speed" min="0.7" max="1.4" step="0.1" value="1" oninput="updateSpeechSpeed(this.value)" style="width:76px">
+        <strong id="speed-val">1.0x</strong>
+      </label>
+      <button class="btn btn-sm" onclick="stopSpeech()">Stop Audio</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <select class="select" id="theme-sel" onchange="setTheme(this.value)" style="width:auto;padding:4px 8px;font-size:12px">
+        <option value="blue-purple">Blue-Purple-Gold</option>
+        <option value="royal-blue">Royal Blue</option>
+        <option value="light">Crisp White</option>
+        <option value="dark">Midnight Dark</option>
+      </select>
+      <a class="btn btn-sm btn-wa" href="https://wa.me/918273591522" target="_blank" rel="noopener">WhatsApp: 8273591522</a>
+    </div>
+  </div>
+</div>
+
+<main class="container" id="main-root"></main>
+
+<footer class="footer no-print">
+  <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px">
+    <div>
+      <strong style="color:var(--text)">Kamal Doodh Bhandar — Dairy Products Hub</strong><br/>
+      Powered by Vishwa Tech Group (<a href="https://www.vishwatechgroup.in" target="_blank" rel="noopener" style="text-decoration:underline">www.vishwatechgroup.in</a>)
+    </div>
+    <div>
+      Guided by Vishwendra Sir • Phone/WhatsApp: 8273591522, 7217228823<br/>
+      Email: realclassesguruji@gmail.com • Standalone Offline-First PWA
+    </div>
+  </div>
+</footer>
+
+<nav class="mob-nav no-print" aria-label="Mobile Navigation">
+  <button class="mob-btn active" data-mob="catalog" onclick="setTab('catalog')"><span>Catalog</span></button>
+  <button class="mob-btn" data-mob="admin" onclick="setTab('admin')"><span>Admin</span></button>
+  <button class="mob-btn" data-mob="prompts" onclick="setTab('prompts')"><span>Prompts</span></button>
+  <button class="mob-btn" data-mob="print" onclick="setTab('print')"><span>PDF</span></button>
+  <button class="mob-btn" onclick="openCart()"><span>Cart (<span id="mob-cart-count">0</span>)</span></button>
+</nav>
+
+<div class="drawer-bg no-print" id="cart-bg" onclick="if(event.target===this)closeCart()">
+  <div class="drawer">
+    <div class="panel-hd">
+      <strong id="cart-title">Your Order Cart</strong>
+      <button class="btn btn-sm" onclick="closeCart()">Close</button>
+    </div>
+    <div class="panel-bd" id="cart-body"></div>
+    <div class="panel-ft" id="cart-foot"></div>
+  </div>
+</div>
+
+<div class="modal-bg no-print" id="asset-bg" onclick="if(event.target===this)closeAssetModal()">
+  <div class="modal">
+    <div class="panel-hd">
+      <strong id="asset-title">HD Asset &amp; Image Prompt Manager</strong>
+      <button class="btn btn-sm" onclick="closeAssetModal()">Close</button>
+    </div>
+    <div class="panel-bd" id="asset-body"></div>
+  </div>
+</div>
+
+<div class="modal-bg no-print" id="prod-bg" onclick="if(event.target===this)closeProductModal()">
+  <div class="modal">
+    <div class="panel-hd">
+      <strong id="prod-modal-title">Add / Edit Product</strong>
+      <button class="btn btn-sm" onclick="closeProductModal()">Close</button>
+    </div>
+    <div class="panel-bd" id="prod-modal-body"></div>
+  </div>
+</div>
+
+<div class="toast no-print" id="toast"></div>
+
+<script>
+const BRAND = {"brandName":"Kamal Doodh Bhandar","hubTitleEn":"Kamal Doodh Bhandar — Dairy Products Hub","hubTitleHi":"कमल दूध भण्डार — डेयरी प्रोडक्ट्स हब","poweredBy":"Powered by Vishwa Tech Group","website":"www.vishwatechgroup.in","websiteUrl":"https://www.vishwatechgroup.in","guideEn":"Guided by Vishwendra Sir","guideHi":"मार्गदर्शन: विश्वेन्द्र सर","phone":"8273591522","whatsapp":"918273591522","email":"realclassesguruji@gmail.com","regionEn":"UP / Agra Fresh Market Rates","regionHi":"यूपी / आगरा ताज़ा बाज़ार भाव"};
+const CATEGORIES = [{"id":"milk","labelHi":"दूध (Milk)","labelEn":"Milk","shortHi":"दूध","shortEn":"Milk"},{"id":"curd","labelHi":"दही, छाछ व लस्सी","labelEn":"Curd, Buttermilk & Lassi","shortHi":"दही व लस्सी","shortEn":"Curd & Lassi"},{"id":"paneer","labelHi":"पनीर, चीज़ व क्रीम","labelEn":"Paneer, Cheese & Cream","shortHi":"पनीर व चीज़","shortEn":"Paneer & Cheese"},{"id":"ghee","labelHi":"घी व मक्खन","labelEn":"Ghee & Butter","shortHi":"घी व मक्खन","shortEn":"Ghee & Butter"},{"id":"sweets","labelHi":"खोया, मिल्क पाउडर व मिठाइयाँ","labelEn":"Khoya, Milk Powder & Sweets","shortHi":"खोया व मिठाई","shortEn":"Khoya & Sweets"}];
+const INITIAL_PRODUCTS = [{"id":"akd-001","sku":"AKD-001","category":"milk","nameHi":"फुल क्रीम दूध","nameEn":"Full Cream Milk","descHi":"गाढ़ा 6% फैट ताज़ा दूध, दही, खीर व चाय के लिए उत्तम।","descEn":"Rich 6% fat homogenized milk, ideal for thick tea, curd, and desserts.","containerLabel":"Foil Pouch / Glass Bottle","featured":true,"inStock":true,"variants":[{"id":"500ml","labelHi":"500 ml","labelEn":"500 ml","price":34,"mrp":36},{"id":"1l","labelHi":"1 L","labelEn":"1 L","price":68,"mrp":72},{"id":"2l","labelHi":"2 L","labelEn":"2 L","price":134,"mrp":144}],"imagePrompt":"Studio product photography of a chilled full cream milk foil pouch beside a clear glass bottle brimming with rich white milk on clean white marble, royal blue and subtle gold studio lighting, shallow depth of field, 8k commercial dairy photo, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F5F0FF%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23E0E6FA%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%231D3587%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M136%2062%20H264%20L276%20226%20C276%20238%20124%20238%20124%20226%20Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B7C4E6%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22132%22%20y%3D%2254%22%20width%3D%22136%22%20height%3D%2218%22%20rx%3D%225%22%20fill%3D%22%23C8921F%22%2F%3E%3Crect%20x%3D%22148%22%20y%3D%22102%22%20width%3D%22104%22%20height%3D%2278%22%20rx%3D%2210%22%20fill%3D%22%231D3587%22%2F%3E%3Cpath%20d%3D%22M148%20152%20Q200%20132%20252%20152%20V170%20Q252%20180%20242%20180%20H158%20Q148%20180%20148%20170%20Z%22%20fill%3D%22%235B2B9E%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22132%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2213%22%20font-weight%3D%22700%22%20fill%3D%22%23F8D882%22%3EFULL%20CREAM%3C%2Ftext%3E%3Ctext%20x%3D%22200%22%20y%3D%22168%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%20fill%3D%22%23FFFFFF%22%3E6%25%20FAT%20%C2%B7%20FRESH%3C%2Ftext%3E%3C%2Fsvg%3E"},{"id":"akd-002","sku":"AKD-002","category":"milk","nameHi":"टोन्ड दूध","nameEn":"Toned Milk","descHi":"संतुलित 3% फैट वाला हल्का और पौष्टिक दैनिक दूध।","descEn":"Balanced 3% fat light pasteurized milk for everyday family nutrition.","containerLabel":"Blue Dairy Pouch","featured":false,"inStock":true,"variants":[{"id":"500ml","labelHi":"500 ml","labelEn":"500 ml","price":28,"mrp":30},{"id":"1l","labelHi":"1 L","labelEn":"1 L","price":56,"mrp":60}],"imagePrompt":"Studio product photography of a condensation-beaded royal blue dairy toned milk pouch and half-filled clear drinking glass on bright off-white stone surface, crisp clean daylight, commercial quality, no logos or text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23EFF6FF%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23D6E6FB%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%230E3473%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M140%2062%20H260%20L272%20226%20C272%20238%20128%20238%20128%20226%20Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%239FC0EA%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22136%22%20y%3D%2254%22%20width%3D%22128%22%20height%3D%2218%22%20rx%3D%225%22%20fill%3D%22%231D4EA0%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22104%22%20width%3D%22100%22%20height%3D%2276%22%20rx%3D%2210%22%20fill%3D%22%231D4EA0%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22136%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23FFFFFF%22%3ETONED%3C%2Ftext%3E%3Ctext%20x%3D%22200%22%20y%3D%22159%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%20fill%3D%22%23CFE2FF%22%3E3%25%20FAT%20MILK%3C%2Ftext%3E%3C%2Fsvg%3E"},{"id":"akd-003","sku":"AKD-003","category":"milk","nameHi":"डबल टोन्ड दूध","nameEn":"Double Toned Milk","descHi":"कम वसा (1.5% फैट), फिटनेस व स्वास्थ्य के प्रति जागरूक परिवारों के लिए।","descEn":"Low-fat 1.5% double toned milk ideal for fitness diets and light coffee.","containerLabel":"Slim Dairy Pouch","featured":false,"inStock":true,"variants":[{"id":"500ml","labelHi":"500 ml","labelEn":"500 ml","price":25,"mrp":27},{"id":"1l","labelHi":"1 L","labelEn":"1 L","price":50,"mrp":54}],"imagePrompt":"Studio product photography of a slim chilled double toned milk pouch next to a minimalist tall glass of pure milk on crisp white quartz countertop, soft cool studio side light, airy healthy aesthetic, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F0FAFF%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23D8EEF9%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%230B4E6E%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M148%2056%20H252%20L262%20228%20C262%20240%20138%20240%20138%20228%20Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%2396CCE3%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22144%22%20y%3D%2248%22%20width%3D%22112%22%20height%3D%2216%22%20rx%3D%225%22%20fill%3D%22%230E7490%22%2F%3E%3Crect%20x%3D%22156%22%20y%3D%22106%22%20width%3D%2288%22%20height%3D%2272%22%20rx%3D%2210%22%20fill%3D%22%230E7490%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22136%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20fill%3D%22%23FFFFFF%22%3EDOUBLE%20TONED%3C%2Ftext%3E%3Ctext%20x%3D%22200%22%20y%3D%22157%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2210%22%20font-weight%3D%22600%22%20fill%3D%22%23CFFAFE%22%3E1.5%25%20LIGHT%3C%2Ftext%3E%3C%2Fsvg%3E"},{"id":"akd-004","sku":"AKD-004","category":"milk","nameHi":"शुद्ध देसी गाय का दूध (A2)","nameEn":"Pure Desi Cow Milk (A2)","descHi":"हल्का, सुपाच्य और बच्चों के लिए सर्वोत्तम A2 देसी गाय का ताज़ा दूध।","descEn":"Naturally sweet, easily digestible A2 desi cow milk packed fresh daily.","containerLabel":"Gold-Cap Glass Bottle","featured":true,"inStock":true,"variants":[{"id":"500ml","labelHi":"500 ml","labelEn":"500 ml","price":36,"mrp":39},{"id":"1l","labelHi":"1 L","labelEn":"1 L","price":70,"mrp":75}],"imagePrompt":"Studio product photography of a vintage clear glass milk bottle with a brushed gold cap holding creamy pale-yellow A2 cow milk beside a small marigold flower on light stone surface, warm golden morning rim light, 8k editorial shot, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFFBF0%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23F5E8C7%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%238A5E10%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M168%2058%20H232%20L236%20106%20L252%20138%20V224%20C252%20240%20148%20240%20148%20224%20V138%20L164%20106%20Z%22%20fill%3D%22%23FFFDF5%22%20stroke%3D%22%23C8921F%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22164%22%20y%3D%2244%22%20width%3D%2272%22%20height%3D%2218%22%20rx%3D%226%22%20fill%3D%22%23C8921F%22%2F%3E%3Crect%20x%3D%22156%22%20y%3D%22144%22%20width%3D%2288%22%20height%3D%2258%22%20rx%3D%228%22%20fill%3D%22%235B2B9E%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22170%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2212%22%20font-weight%3D%22700%22%20fill%3D%22%23F8D882%22%3EDESI%20COW%3C%2Ftext%3E%3Ctext%20x%3D%22200%22%20y%3D%22188%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2210%22%20font-weight%3D%22600%22%20fill%3D%22%23FFFFFF%22%3EA2%20PURE%3C%2Ftext%3E%3C%2Fsvg%3E"},{"id":"akd-005","sku":"AKD-005","category":"milk","nameHi":"ताज़ा भैंस का दूध","nameEn":"Fresh Buffalo Milk","descHi":"गाढ़ा मलाईदार प्राकृतिक भैंस का दूध — सुबह-शाम सीधा डेयरी से।","descEn":"Thick, high-cream farm-fresh buffalo milk delivered straight from Agra dairies.","containerLabel":"Stainless Steel Jug","featured":true,"inStock":true,"variants":[{"id":"500ml","labelHi":"500 ml","labelEn":"500 ml","price":37,"mrp":40},{"id":"1l","labelHi":"1 L","labelEn":"1 L","price":72,"mrp":76},{"id":"2l","labelHi":"2 L","labelEn":"2 L","price":142,"mrp":152}],"imagePrompt":"Studio product photography of a traditional polished stainless steel Indian milk jug (dudhiya dolchi) filled with thick creamy buffalo milk next to a brass tumbler on pale travertine marble, diffused daylight, commercial quality, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F1F4FA%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23D9E2F2%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%231D3587%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M148%2086%20H252%20L240%20228%20C240%20240%20160%20240%20160%20228%20Z%22%20fill%3D%22%23D2DAE6%22%20stroke%3D%22%237A8AA3%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M248%20110%20C286%20112%20288%20168%20244%20176%22%20fill%3D%22none%22%20stroke%3D%22%237A8AA3%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%2286%22%20rx%3D%2252%22%20ry%3D%2212%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%237A8AA3%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22162%22%20y%3D%22128%22%20width%3D%2276%22%20height%3D%2246%22%20rx%3D%226%22%20fill%3D%22%231D3587%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22150%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20fill%3D%22%23F8D882%22%3EBUFFALO%3C%2Ftext%3E%3Ctext%20x%3D%22200%22%20y%3D%22165%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%229%22%20fill%3D%22%23FFFFFF%22%3EFARM%20FRESH%3C%2Ftext%3E%3C%2Fsvg%3E"},{"id":"akd-006","sku":"AKD-006","category":"milk","nameHi":"फ्लेवर्ड मिल्क (केसर-बादाम)","nameEn":"Flavoured Milk (Kesar-Badam)","descHi":"असली केसर, पिस्ता और बादाम से तैयार ठंडा शाही दूध।","descEn":"Chilled saffron-almond flavoured milk enriched with real crushed nuts.","containerLabel":"Chilled Glass Bottle","featured":false,"inStock":true,"variants":[{"id":"200ml","labelHi":"200 ml","labelEn":"200 ml","price":30,"mrp":35},{"id":"500ml","labelHi":"500 ml","labelEn":"500 ml","price":70,"mrp":80}],"imagePrompt":"Studio product photography of a chilled glass bottle filled with golden saffron almond kesar badam milk topped with crushed pistachios and saffron strands, condensation droplets, neutral bright backdrop, crisp commercial photography, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFF6E5%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23F5DEC1%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%238A4D0D%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M174%2062%20H226%20L232%20108%20L244%20138%20V224%20C244%20238%20156%20238%20156%20224%20V138%20L168%20108%20Z%22%20fill%3D%22%23F7C96B%22%20stroke%3D%22%23C8871E%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22170%22%20y%3D%2248%22%20width%3D%2260%22%20height%3D%2218%22%20rx%3D%226%22%20fill%3D%22%235B2B9E%22%2F%3E%3Crect%20x%3D%22164%22%20y%3D%22148%22%20width%3D%2272%22%20height%3D%2250%22%20rx%3D%228%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22170%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2210%22%20font-weight%3D%22700%22%20fill%3D%22%235B2B9E%22%3EKESAR%20BADAM%3C%2Ftext%3E%3Ccircle%20cx%3D%22186%22%20cy%3D%22186%22%20r%3D%223%22%20fill%3D%22%23B91C1C%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22186%22%20r%3D%223%22%20fill%3D%22%234E8A3E%22%2F%3E%3Ccircle%20cx%3D%22214%22%20cy%3D%22186%22%20r%3D%223%22%20fill%3D%22%23C8871E%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-007","sku":"AKD-007","category":"curd","nameHi":"ताज़ा दही पाउच","nameEn":"Fresh Curd Pouch","descHi":"रोज़मर्रा की रसोई, रायता व कढ़ी के लिए गाढ़ा स्वच्छ दही।","descEn":"Thick, smooth probiotic set curd pouch ideal for daily meals and raita.","containerLabel":"Foil Pouch & Bowl","featured":false,"inStock":true,"variants":[{"id":"400g","labelHi":"400 g","labelEn":"400 g","price":34,"mrp":38},{"id":"1kg","labelHi":"1 kg","labelEn":"1 kg","price":78,"mrp":85}],"imagePrompt":"Studio product photography of a clean white-and-blue curd pouch beside a glossy ceramic bowl filled with thick spoonable white Indian dahi on marble, soft morning daylight, ultra sharp food photography, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F2F7FD%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23DDE9F8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%231D3587%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M114%2078%20H234%20L242%20224%20C242%20234%20106%20234%20106%20224%20Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23A6BAE0%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22122%22%20y%3D%22114%22%20width%3D%22104%22%20height%3D%2260%22%20rx%3D%228%22%20fill%3D%22%231D3587%22%2F%3E%3Ctext%20x%3D%22174%22%20y%3D%22143%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2213%22%20font-weight%3D%22700%22%20fill%3D%22%23FFFFFF%22%3EFRESH%20CURD%3C%2Ftext%3E%3Ctext%20x%3D%22174%22%20y%3D%22160%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%229%22%20fill%3D%22%23DCE8FF%22%3ETHICK%20%26amp%3B%20CREAMY%3C%2Ftext%3E%3Cpath%20d%3D%22M210%20198%20C214%20234%20252%20240%20282%20240%20C312%20240%20326%20222%20328%20198%20Z%22%20fill%3D%22%23E8ECF5%22%20stroke%3D%22%238FA1C2%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%22269%22%20cy%3D%22198%22%20rx%3D%2259%22%20ry%3D%2212%22%20fill%3D%22%23FFFDF8%22%20stroke%3D%22%23D5DCE8%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-008","sku":"AKD-008","category":"curd","nameHi":"मटका / कप मलाई दही","nameEn":"Matka / Cup Curd","descHi":"मिट्टी के मटके में जमा स्वादिष्ट, सोंधी खुशबू वाला मोटी मलाई दही।","descEn":"Traditional clay-pot set curd with thick malai layer and earthy aroma.","containerLabel":"Terracotta Clay Matka","featured":true,"inStock":true,"variants":[{"id":"250g","labelHi":"250 g कप","labelEn":"250 g Cup","price":35,"mrp":40},{"id":"500g","labelHi":"500 g मटका","labelEn":"500 g Matka","price":65,"mrp":72},{"id":"1kg","labelHi":"1 kg मटका","labelEn":"1 kg Matka","price":118,"mrp":130}],"imagePrompt":"Studio product photography of a rustic terracotta clay matka pot overflowing with thick creamy white dahi and a delicate top malai skin, wooden spoon resting beside on neutral light linen stone surface, soft diffused lighting, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FBF2EC%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23EED7C5%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%236E3B23%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M116%20122%20C100%20184%20128%20238%20200%20238%20C272%20238%20300%20184%20284%20122%20Z%22%20fill%3D%22%23B86239%22%20stroke%3D%22%23803D1F%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22122%22%20rx%3D%2284%22%20ry%3D%2222%22%20fill%3D%22%23803D1F%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22120%22%20rx%3D%2274%22%20ry%3D%2215%22%20fill%3D%22%23FFFDF7%22%2F%3E%3Cpath%20d%3D%22M150%20119%20Q200%20106%20250%20119%22%20fill%3D%22none%22%20stroke%3D%22%23EBE0CA%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M122%20172%20Q200%20188%20278%20172%22%20fill%3D%22none%22%20stroke%3D%22%23F0CFB8%22%20stroke-width%3D%223%22%20stroke-dasharray%3D%228%207%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-009","sku":"AKD-009","category":"curd","nameHi":"सादा छाछ (प्लेन मट्ठा)","nameEn":"Plain Chaach (Buttermilk)","descHi":"ताज़ा मथा हुआ हल्का ठंडा मट्ठा — गर्मी व पाचन के लिए अमृत।","descEn":"Freshly churned chilled plain buttermilk — naturally cooling and probiotic.","containerLabel":"Dairy Tumbler / Pouch","featured":false,"inStock":true,"variants":[{"id":"500ml","labelHi":"500 ml","labelEn":"500 ml","price":20,"mrp":22},{"id":"1l","labelHi":"1 L","labelEn":"1 L","price":38,"mrp":42}],"imagePrompt":"Studio product photography of a tall frosted glass tumbler of fresh frothy white plain buttermilk chaach with tiny water condensation droplets on cool off-white stone surface, crisp natural side lighting, minimalist style, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F3F9FD%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23DCECF6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%23205478%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M152%2072%20H248%20L236%20234%20C236%20244%20164%20244%20164%20234%20Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%239EBED6%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%2284%22%20rx%3D%2246%22%20ry%3D%2210%22%20fill%3D%22%23F2F7FB%22%2F%3E%3Cellipse%20cx%3D%22186%22%20cy%3D%2284%22%20rx%3D%2210%22%20ry%3D%223%22%20fill%3D%22%23DDEAF3%22%2F%3E%3Cellipse%20cx%3D%22215%22%20cy%3D%2286%22%20rx%3D%228%22%20ry%3D%222.5%22%20fill%3D%22%23DDEAF3%22%2F%3E%3Crect%20x%3D%22166%22%20y%3D%22138%22%20width%3D%2268%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231D4EA0%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22162%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20fill%3D%22%23FFFFFF%22%3ECHAACH%3C%2Ftext%3E%3C%2Fsvg%3E"},{"id":"akd-010","sku":"AKD-010","category":"curd","nameHi":"मसाला छाछ","nameEn":"Masala Chaas","descHi":"भुना जीरा, पुदीना और काला नमक मिलाकर तैयार चटपटी मसाला छाछ।","descEn":"Spiced chilled buttermilk infused with roasted cumin, fresh mint, and black salt.","containerLabel":"Garnished Tall Glass","featured":false,"inStock":true,"variants":[{"id":"300ml","labelHi":"300 ml","labelEn":"300 ml","price":18,"mrp":20},{"id":"500ml","labelHi":"500 ml","labelEn":"500 ml","price":28,"mrp":32},{"id":"1l","labelHi":"1 L","labelEn":"1 L","price":52,"mrp":58}],"imagePrompt":"Studio product photography of a chilled tall glass of frothy Indian masala chaas sprinkled with roasted cumin powder, green mint sprig, and finely chopped coriander on clean travertine stone, bright soft studio light, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F2FAF4%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23D9EEDC%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%23235733%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M150%2074%20H250%20L238%20234%20C238%20244%20162%20244%20162%20234%20Z%22%20fill%3D%22%23FAFBF4%22%20stroke%3D%22%2396BD9D%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%2286%22%20rx%3D%2246%22%20ry%3D%2210%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M188%2084%20Q200%2060%20218%2072%20Q204%2082%20188%2084%20Z%22%20fill%3D%22%232F855A%22%2F%3E%3Ccircle%20cx%3D%22178%22%20cy%3D%22112%22%20r%3D%222.5%22%20fill%3D%22%236E4720%22%2F%3E%3Ccircle%20cx%3D%22214%22%20cy%3D%22128%22%20r%3D%222%22%20fill%3D%22%232F855A%22%2F%3E%3Ccircle%20cx%3D%22192%22%20cy%3D%22154%22%20r%3D%222.5%22%20fill%3D%22%236E4720%22%2F%3E%3Crect%20x%3D%22164%22%20y%3D%22176%22%20width%3D%2272%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%232F855A%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22196%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2210%22%20font-weight%3D%22700%22%20fill%3D%22%23FFFFFF%22%3EMASALA%20CHAAS%3C%2Ftext%3E%3C%2Fsvg%3E"},{"id":"akd-011","sku":"AKD-011","category":"curd","nameHi":"मीठी मलाई लस्सी","nameEn":"Sweet Malai Lassi","descHi":"आगरा शैली की गाढ़ी मलाईदार कुल्हड़ लस्सी, पिस्ता व इलायची के साथ।","descEn":"Classic thick Agra-style sweet kulhad lassi crowned with malai foam and pistachio.","containerLabel":"Clay Kulhad","featured":true,"inStock":true,"variants":[{"id":"250ml","labelHi":"250 ml कुल्हड़","labelEn":"250 ml Kulhad","price":40,"mrp":45},{"id":"500ml","labelHi":"500 ml पैक","labelEn":"500 ml Pack","price":75,"mrp":85}],"imagePrompt":"Studio product photography of a traditional terracotta kulhad cup filled with rich thick creamy sweet lassi, topped with a generous dollop of white malai and crushed green pistachios on neutral stone backdrop, soft daylight, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FDF5EB%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23F3DFC9%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%237D4924%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M148%2080%20H252%20L236%20236%20C236%20246%20164%20246%20164%20236%20Z%22%20fill%3D%22%23C4744A%22%20stroke%3D%22%238A4726%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%2280%22%20rx%3D%2252%22%20ry%3D%2214%22%20fill%3D%22%23FFFDF6%22%20stroke%3D%22%238A4726%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%2278%22%20rx%3D%2244%22%20ry%3D%229%22%20fill%3D%22%23FFF4D8%22%2F%3E%3Cellipse%20cx%3D%22186%22%20cy%3D%2277%22%20rx%3D%225%22%20ry%3D%222.5%22%20fill%3D%22%235D9A43%22%20transform%3D%22rotate(-16%20186%2077)%22%2F%3E%3Cellipse%20cx%3D%22216%22%20cy%3D%2279%22%20rx%3D%225%22%20ry%3D%222.5%22%20fill%3D%22%235D9A43%22%20transform%3D%22rotate(14%20216%2079)%22%2F%3E%3Cpath%20d%3D%22M198%2076%20L208%2066%22%20stroke%3D%22%23D1451B%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-012","sku":"AKD-012","category":"curd","nameHi":"मैंगो / रोज़ लस्सी","nameEn":"Mango / Rose Lassi","descHi":"अल्फांसो आम व गुलाब की पंखुड़ियों से बनी रिफ्रेशिंग गाढ़ी लस्सी।","descEn":"Indulgent chilled mango and rose-petal yogurt lassi blended with real pulp.","containerLabel":"Fluted Glass Tumbler","featured":false,"inStock":true,"variants":[{"id":"250ml","labelHi":"250 ml","labelEn":"250 ml","price":50,"mrp":55},{"id":"500ml","labelHi":"500 ml","labelEn":"500 ml","price":95,"mrp":105}],"imagePrompt":"Studio product photography of two chilled tall fluted glasses containing golden mango lassi and pink rose lassi garnished with saffron threads and rose petals on bright neutral marble, editorial food photography, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFF3EC%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23F8DCE2%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%238A2C52%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M126%2084%20H196%20L186%20232%20C186%20240%20136%20240%20136%20232%20Z%22%20fill%3D%22%23F8B93D%22%20stroke%3D%22%23C88212%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%22161%22%20cy%3D%2284%22%20rx%3D%2235%22%20ry%3D%229%22%20fill%3D%22%23FFE8A6%22%2F%3E%3Cpath%20d%3D%22M208%2092%20H278%20L268%20232%20C268%20240%20218%20240%20218%20232%20Z%22%20fill%3D%22%23F29DB4%22%20stroke%3D%22%23B85374%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%22243%22%20cy%3D%2292%22%20rx%3D%2235%22%20ry%3D%229%22%20fill%3D%22%23FCE0E8%22%2F%3E%3Ccircle%20cx%3D%22161%22%20cy%3D%2283%22%20r%3D%224%22%20fill%3D%22%234E8A3E%22%2F%3E%3Ccircle%20cx%3D%22243%22%20cy%3D%2291%22%20r%3D%224%22%20fill%3D%22%23BE185D%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-013","sku":"AKD-013","category":"paneer","nameHi":"ताज़ा मलाई पनीर","nameEn":"Fresh Malai Paneer","descHi":"रुई जैसा नरम और शुद्ध दूध से रोज़ सुबह बनाया गया मलाई पनीर।","descEn":"Ultra-soft, melt-in-mouth malai paneer crafted fresh daily from whole milk.","containerLabel":"White Cubes on Board","featured":true,"inStock":true,"variants":[{"id":"200g","labelHi":"200 g","labelEn":"200 g","price":88,"mrp":95},{"id":"500g","labelHi":"500 g","labelEn":"500 g","price":215,"mrp":230},{"id":"1kg","labelHi":"1 kg","labelEn":"1 kg","price":420,"mrp":450}],"imagePrompt":"Studio product photography of neat velvety white fresh Indian malai paneer cubes stacked cleanly on a pale marble slab with a single fresh coriander leaf, soft cool side light, 8k minimalist luxury dairy photography, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F4F8F4%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23DFECE0%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%231F3B2C%22%20opacity%3D%220.14%22%2F%3E%3Crect%20x%3D%2288%22%20y%3D%22198%22%20width%3D%22224%22%20height%3D%2224%22%20rx%3D%228%22%20fill%3D%22%23D5CBBF%22%20stroke%3D%22%23AE9F8D%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22122%22%20y%3D%22138%22%20width%3D%2276%22%20height%3D%2260%22%20rx%3D%228%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23DCE2DC%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22206%22%20y%3D%22138%22%20width%3D%2276%22%20height%3D%2260%22%20rx%3D%228%22%20fill%3D%22%23FCFBF7%22%20stroke%3D%22%23DCE2DC%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22164%22%20y%3D%2284%22%20width%3D%2276%22%20height%3D%2258%22%20rx%3D%228%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23DCE2DC%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M202%2084%20C202%2058%20228%2050%20236%2068%20C220%2072%20214%2078%20202%2084%20Z%22%20fill%3D%22%232E7D4A%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-014","sku":"AKD-014","category":"paneer","nameHi":"चीज़ क्यूब्स","nameEn":"Processed Cheese Cubes","descHi":"बच्चों के टिफिन, सैंडविच और स्नैक्स के लिए मलाईदार चीज़ क्यूब्स।","descEn":"Creamy individually wrapped cheddar cheese cubes perfect for snacks and tiffins.","containerLabel":"Golden Cube Stack","featured":false,"inStock":true,"variants":[{"id":"200g","labelHi":"200 g (8 क्यूब्स)","labelEn":"200 g (8 Cubes)","price":135,"mrp":145},{"id":"500g","labelHi":"500 g पैक","labelEn":"500 g Pack","price":325,"mrp":350}],"imagePrompt":"Studio product photography of uniform golden processed cheddar cheese cubes neatly stacked on a bright white marble board with a royal blue ceramic plate accent, clean soft studio light, commercial quality, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFFBEB%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23FBEBC0%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%238A6112%22%20opacity%3D%220.14%22%2F%3E%3Crect%20x%3D%22108%22%20y%3D%22160%22%20width%3D%2260%22%20height%3D%2256%22%20rx%3D%228%22%20fill%3D%22%23F6C445%22%20stroke%3D%22%23C8921F%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22174%22%20y%3D%22160%22%20width%3D%2260%22%20height%3D%2256%22%20rx%3D%228%22%20fill%3D%22%23FAD262%22%20stroke%3D%22%23C8921F%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22240%22%20y%3D%22160%22%20width%3D%2260%22%20height%3D%2256%22%20rx%3D%228%22%20fill%3D%22%23F6C445%22%20stroke%3D%22%23C8921F%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22142%22%20y%3D%22102%22%20width%3D%2260%22%20height%3D%2256%22%20rx%3D%228%22%20fill%3D%22%23FDE07E%22%20stroke%3D%22%23C8921F%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22208%22%20y%3D%22102%22%20width%3D%2260%22%20height%3D%2256%22%20rx%3D%228%22%20fill%3D%22%23FAD262%22%20stroke%3D%22%23C8921F%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22164%22%20cy%3D%22128%22%20r%3D%225%22%20fill%3D%22%23E3A520%22%2F%3E%3Ccircle%20cx%3D%22242%22%20cy%3D%22188%22%20r%3D%226%22%20fill%3D%22%23E3A520%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-015","sku":"AKD-015","category":"paneer","nameHi":"चीज़ स्लाइस","nameEn":"Cheese Slices","descHi":"बर्गर, सैंडविच व टोस्ट के लिए तुरंत पिघलने वाली रिच चीज़ स्लाइस।","descEn":"Smooth, quick-melting square cheese slices crafted for burgers and sandwiches.","containerLabel":"Stacked Slices Pack","featured":false,"inStock":true,"variants":[{"id":"100g","labelHi":"100 g (5 स्लाइस)","labelEn":"100 g (5 Slices)","price":82,"mrp":90},{"id":"200g","labelHi":"200 g (10 स्लाइस)","labelEn":"200 g (10 Slices)","price":148,"mrp":160},{"id":"400g","labelHi":"400 g (20 स्लाइस)","labelEn":"400 g (20 Slices)","price":285,"mrp":310}],"imagePrompt":"Studio product photography of golden square cheese slices fanned cleanly on a white ceramic platter with soft edges and crisp lighting on a bright neutral kitchen surface, commercial grocery aesthetic, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFF8E6%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23F8E4B5%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%238F5A12%22%20opacity%3D%220.14%22%2F%3E%3Cpolygon%20points%3D%22104%2C192%20204%2C148%20304%2C192%20204%2C236%22%20fill%3D%22%23E8A225%22%20stroke%3D%22%23B77510%22%20stroke-width%3D%223%22%2F%3E%3Cpolygon%20points%3D%22104%2C174%20204%2C130%20304%2C174%20204%2C218%22%20fill%3D%22%23F2B83A%22%20stroke%3D%22%23B77510%22%20stroke-width%3D%223%22%2F%3E%3Cpolygon%20points%3D%22104%2C156%20204%2C112%20304%2C156%20204%2C200%22%20fill%3D%22%23F8CA52%22%20stroke%3D%22%23B77510%22%20stroke-width%3D%223%22%2F%3E%3Cpolygon%20points%3D%22104%2C138%20204%2C94%20304%2C138%20204%2C182%22%20fill%3D%22%23FCD972%22%20stroke%3D%22%23B77510%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-016","sku":"AKD-016","category":"paneer","nameHi":"मोज़रेला चीज़","nameEn":"Mozzarella Pizza Cheese","descHi":"पिज़्ज़ा, पास्ता व गार्लिक ब्रेड के लिए बेहतरीन स्ट्रेच वाला चीज़।","descEn":"Pure diced/shredded mozzarella with rich golden melt and elastic pizza stretch.","containerLabel":"Block & Shredded Mound","featured":true,"inStock":true,"variants":[{"id":"200g","labelHi":"200 g","labelEn":"200 g","price":128,"mrp":140},{"id":"500g","labelHi":"500 g","labelEn":"500 g","price":295,"mrp":325},{"id":"1kg","labelHi":"1 kg","labelEn":"1 kg","price":560,"mrp":610}],"imagePrompt":"Studio product photography of a fresh white mozzarella cheese block beside finely shredded mozzarella strands on cool white marble slab, crisp soft natural window light, clean commercial food styling, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F5F7FC%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23DFE6F5%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%231D3587%22%20opacity%3D%220.14%22%2F%3E%3Crect%20x%3D%2298%22%20y%3D%22114%22%20width%3D%22126%22%20height%3D%22104%22%20rx%3D%2222%22%20fill%3D%22%23FFFDF5%22%20stroke%3D%22%23CFD8E8%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M230%20198%20Q260%20158%20292%20198%20M244%20214%20Q276%20172%20308%20214%20M222%20222%20Q256%20188%20286%20222%22%20fill%3D%22none%22%20stroke%3D%22%23FFF9E6%22%20stroke-width%3D%2211%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M230%20198%20Q260%20158%20292%20198%20M244%20214%20Q276%20172%20308%20214%22%20fill%3D%22none%22%20stroke%3D%22%23D3D9E6%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-017","sku":"AKD-017","category":"paneer","nameHi":"चीज़ स्प्रेड","nameEn":"Creamy Cheese Spread","descHi":"ब्रेड, पराठा और डिप के लिए मुलायम स्वादिष्ट चीज़ स्प्रेड टब।","descEn":"Velvety spreadable dairy cheese tub ideal for toast, rolls, and party dips.","containerLabel":"Purple-Lid Spread Tub","featured":false,"inStock":true,"variants":[{"id":"180g","labelHi":"180 g टब","labelEn":"180 g Tub","price":112,"mrp":120},{"id":"360g","labelHi":"360 g फैमिली टब","labelEn":"360 g Tub","price":215,"mrp":235}],"imagePrompt":"Studio product photography of an open white dairy cheese spread tub with creamy pale-gold swirls and a brushed steel butter knife beside toasted sourdough on clean stone, bright modern grocery photography, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F4F1FC%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23E3DCF5%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%234C2A85%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M126%20118%20H274%20L262%20216%20C262%20232%20138%20232%20138%20216%20Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B9AEDB%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22116%22%20y%3D%2296%22%20width%3D%22168%22%20height%3D%2224%22%20rx%3D%2210%22%20fill%3D%22%235B2B9E%22%2F%3E%3Crect%20x%3D%22148%22%20y%3D%22142%22%20width%3D%22104%22%20height%3D%2248%22%20rx%3D%228%22%20fill%3D%22%23F8D264%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22170%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20fill%3D%22%234C2A85%22%3ECHEESE%20SPREAD%3C%2Ftext%3E%3C%2Fsvg%3E"},{"id":"akd-018","sku":"AKD-018","category":"paneer","nameHi":"ताज़ा क्रीम (फ्रेश क्रीम)","nameEn":"Fresh Dairy Cream","descHi":"सब्ज़ी, मखनी ग्रेवी, केक व डेज़र्ट के लिए 25% फैट रिच क्रीम।","descEn":"Rich 25% fat smooth cooking and whipping cream for gravies and desserts.","containerLabel":"Tetra Carton & Bowl","featured":false,"inStock":true,"variants":[{"id":"250ml","labelHi":"250 ml","labelEn":"250 ml","price":72,"mrp":78},{"id":"1l","labelHi":"1 L शेफ पैक","labelEn":"1 L Pack","price":248,"mrp":270}],"imagePrompt":"Studio product photography of a sleek white-and-royal-blue dairy cream carton pouring silky smooth white fresh cream into a matte ceramic bowl on bright white stone surface, crisp soft studio lighting, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F2F4FC%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23DEE5F6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%231D3587%22%20opacity%3D%220.14%22%2F%3E%3Crect%20x%3D%22122%22%20y%3D%2270%22%20width%3D%2296%22%20height%3D%22162%22%20rx%3D%2210%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B1BFE0%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22122%22%20y%3D%2270%22%20width%3D%2296%22%20height%3D%2242%22%20rx%3D%228%22%20fill%3D%22%231D3587%22%2F%3E%3Ctext%20x%3D%22170%22%20y%3D%2296%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20fill%3D%22%23F8D882%22%3EFRESH%20CREAM%3C%2Ftext%3E%3Cpath%20d%3D%22M226%20196%20C230%20232%20264%20238%20292%20238%20C320%20238%20332%20220%20334%20196%20Z%22%20fill%3D%22%23E6ECF8%22%20stroke%3D%22%239AAAD0%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%22280%22%20cy%3D%22196%22%20rx%3D%2254%22%20ry%3D%2212%22%20fill%3D%22%23FFFDF6%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-019","sku":"AKD-019","category":"paneer","nameHi":"ताज़ी मलाई","nameEn":"Fresh Home-Style Malai","descHi":"सुबह उबले दूध की मोटी शुद्ध मलाई — पराठा, चाय और घी के लिए।","descEn":"Thick, velvety traditional milk cream layer freshly skimmed every morning.","containerLabel":"Steel Bowl","featured":false,"inStock":true,"variants":[{"id":"250g","labelHi":"250 g","labelEn":"250 g","price":95,"mrp":105},{"id":"500g","labelHi":"500 g","labelEn":"500 g","price":185,"mrp":205}],"imagePrompt":"Studio product photography of a gleaming stainless steel katori bowl piled high with thick layered ivory-white fresh Indian malai cream on bright pale stone background, soft morning window light, authentic dairy styling, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFFDF6%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23F4EEDB%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%236E5C2E%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M104%20148%20C108%20220%20144%20238%20200%20238%20C256%20238%20292%20220%20296%20148%20Z%22%20fill%3D%22%23C8D3E4%22%20stroke%3D%22%237F91AB%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22148%22%20rx%3D%2296%22%20ry%3D%2224%22%20fill%3D%22%23FFF8E1%22%20stroke%3D%22%23DFD2AE%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M132%20146%20Q172%20128%20212%20148%20Q244%20134%20268%20148%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-020","sku":"AKD-020","category":"ghee","nameHi":"शुद्ध देसी घी","nameEn":"Pure Desi Ghee","descHi":"दानेदार, खुशबूदार और पारंपरिक तरीके से बना 100% शुद्ध देसी घी।","descEn":"Aromatic granular golden desi ghee slow-clarified in the classic Agra tradition.","containerLabel":"Golden Glass Jar","featured":true,"inStock":true,"variants":[{"id":"250ml","labelHi":"250 ml","labelEn":"250 ml","price":195,"mrp":215},{"id":"500ml","labelHi":"500 ml","labelEn":"500 ml","price":380,"mrp":410},{"id":"1l","labelHi":"1 L जार","labelEn":"1 L Jar","price":740,"mrp":790}],"imagePrompt":"Studio product photography of a crystal-clear glass jar filled with luminous golden granular Indian desi ghee with a brass lid and small brass ladle dipping in on clean white marble, warm golden side light, luxury 8k quality, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFF7E2%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23F2DCA8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%23784C07%22%20opacity%3D%220.14%22%2F%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22gheeG%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F7C948%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23C98A14%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%22138%22%20y%3D%2296%22%20width%3D%22124%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22%23FFF9E8%22%20stroke%3D%22%23C8921F%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22146%22%20y%3D%22122%22%20width%3D%22108%22%20height%3D%22106%22%20rx%3D%2216%22%20fill%3D%22url(%23gheeG)%22%2F%3E%3Crect%20x%3D%22148%22%20y%3D%2270%22%20width%3D%22104%22%20height%3D%2228%22%20rx%3D%228%22%20fill%3D%22%235B2B9E%22%2F%3E%3Crect%20x%3D%22158%22%20y%3D%22152%22%20width%3D%2284%22%20height%3D%2244%22%20rx%3D%226%22%20fill%3D%22%231D3587%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22179%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2212%22%20font-weight%3D%22700%22%20fill%3D%22%23F8D882%22%3EDESI%20GHEE%3C%2Ftext%3E%3C%2Fsvg%3E"},{"id":"akd-021","sku":"AKD-021","category":"ghee","nameHi":"शुद्ध गाय का घी (बिलोना)","nameEn":"Pure Cow Ghee (Bilona)","descHi":"पूजा, बच्चों और आयुर्वेदिक उपयोग हेतु सर्वोत्तम बिलोना गाय का घी।","descEn":"Hand-churned bilona cow ghee with rich golden hue, aroma, and purity.","containerLabel":"Amber Glass Jar","featured":true,"inStock":true,"variants":[{"id":"250ml","labelHi":"250 ml","labelEn":"250 ml","price":215,"mrp":235},{"id":"500ml","labelHi":"500 ml","labelEn":"500 ml","price":420,"mrp":455},{"id":"1l","labelHi":"1 L जार","labelEn":"1 L Jar","price":820,"mrp":880}],"imagePrompt":"Studio product photography of a luxury tall amber-gold glass jar of pure cow bilona ghee with wooden honey-style dipper and saffron threads on pale travertine marble, radiant soft daylight, editorial food photography, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFF5D8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23EDD08A%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%23784A04%22%20opacity%3D%220.14%22%2F%3E%3Crect%20x%3D%22146%22%20y%3D%2292%22%20width%3D%22108%22%20height%3D%22144%22%20rx%3D%2228%22%20fill%3D%22%23F5B82E%22%20stroke%3D%22%23A66D0B%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22156%22%20y%3D%2264%22%20width%3D%2288%22%20height%3D%2228%22%20rx%3D%228%22%20fill%3D%22%23C8921F%22%2F%3E%3Crect%20x%3D%22160%22%20y%3D%22140%22%20width%3D%2280%22%20height%3D%2252%22%20rx%3D%228%22%20fill%3D%22%23FFFDF4%22%20stroke%3D%22%23C8921F%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22164%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20fill%3D%22%237A5409%22%3EPURE%20COW%3C%2Ftext%3E%3Ctext%20x%3D%22200%22%20y%3D%22180%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2210%22%20font-weight%3D%22700%22%20fill%3D%22%235B2B9E%22%3EA2%20GHEE%3C%2Ftext%3E%3C%2Fsvg%3E"},{"id":"akd-022","sku":"AKD-022","category":"ghee","nameHi":"सॉल्टेड बटर","nameEn":"Salted Table Butter","descHi":"टोस्ट, पाव भाजी व पराठे के लिए क्लासिक सुनहरा नमकीन मक्खन।","descEn":"Smooth, rich golden salted butter block ideal for toast, paratha, and pav bhaji.","containerLabel":"Foil Butter Block","featured":false,"inStock":true,"variants":[{"id":"100g","labelHi":"100 g","labelEn":"100 g","price":58,"mrp":62},{"id":"500g","labelHi":"500 g ब्लॉक","labelEn":"500 g Block","price":278,"mrp":295}],"imagePrompt":"Studio product photography of a smooth golden rectangular salted butter block with parchment foil partially peeled on a white porcelain dish beside a steel knife and delicate butter curl, clean marble surface, bright studio light, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFF9E6%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23F5E4AE%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%237A5E14%22%20opacity%3D%220.14%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22214%22%20rx%3D%22130%22%20ry%3D%2220%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23CFD6E3%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22116%22%20y%3D%22142%22%20width%3D%22168%22%20height%3D%2268%22%20rx%3D%228%22%20fill%3D%22%23F7D463%22%20stroke%3D%22%23D1A126%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M116%20142%20H186%20L166%20210%20H116%20Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23D5DCE6%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%22234%22%20y%3D%22180%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2212%22%20font-weight%3D%22700%22%20fill%3D%22%237A5409%22%3ESALTED%3C%2Ftext%3E%3C%2Fsvg%3E"},{"id":"akd-023","sku":"AKD-023","category":"ghee","nameHi":"सफेद बिना नमक मक्खन","nameEn":"White Unsalted Butter","descHi":"ताज़ी मलाई से बिलोकर निकाला गया हल्का-फुल्का शुद्ध सफेद मक्खन।","descEn":"Hand-churned pure white unsalted makkhan — zero preservatives, zero salt.","containerLabel":"Ceramic Butter Bowl","featured":false,"inStock":true,"variants":[{"id":"250g","labelHi":"250 g","labelEn":"250 g","price":145,"mrp":160},{"id":"500g","labelHi":"500 g","labelEn":"500 g","price":280,"mrp":310},{"id":"1kg","labelHi":"1 kg","labelEn":"1 kg","price":545,"mrp":590}],"imagePrompt":"Studio product photography of fluffy freshly churned white unsalted Indian makkhan butter mounded neatly inside a deep royal-blue ceramic bowl rimmed in thin gold on clean bright marble, crisp soft natural daylight, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F4F6FC%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23E0E6F5%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%231D3587%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M112%20162%20C112%20222%20148%20238%20200%20238%20C252%20238%20288%20222%20288%20162%20Z%22%20fill%3D%22%231D3587%22%20stroke%3D%22%23C8921F%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M126%20162%20C128%20114%20166%2090%20200%2090%20C234%2090%20272%20114%20274%20162%20Z%22%20fill%3D%22%23FFFDF5%22%20stroke%3D%22%23ECE3C6%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22162%22%20rx%3D%2288%22%20ry%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22%23E5C05F%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-024","sku":"AKD-024","category":"sweets","nameHi":"ताज़ा खोया / मावा","nameEn":"Fresh Khoya (Mawa)","descHi":"बर्फी, गुजिया, हलवा व पेड़े के लिए धीमी आँच पर भुना शुद्ध मावा।","descEn":"Slow-reduced granular whole-milk khoya ideal for barfi, halwa, and festive sweets.","containerLabel":"Brass Thaal Mound","featured":true,"inStock":true,"variants":[{"id":"250g","labelHi":"250 g","labelEn":"250 g","price":115,"mrp":125},{"id":"500g","labelHi":"500 g","labelEn":"500 g","price":225,"mrp":245},{"id":"1kg","labelHi":"1 kg","labelEn":"1 kg","price":440,"mrp":480}],"imagePrompt":"Studio product photography of fresh grainy pale-cream Indian khoya mawa mounded on a gleaming round brass thaal platter garnished with green cardamom pods, clean soft off-white stone surface, gentle daylight, 8k commercial photo, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FAF5E8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ECE0C4%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%236B5120%22%20opacity%3D%220.14%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22212%22%20rx%3D%22124%22%20ry%3D%2224%22%20fill%3D%22%23D4AF5A%22%20stroke%3D%22%239C731D%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M116%20202%20C122%20138%20162%2094%20200%2094%20C238%2094%20278%20138%20284%20202%20Z%22%20fill%3D%22%23F2E1B4%22%20stroke%3D%22%23DEC688%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%22150%22%20r%3D%2210%22%20fill%3D%22%23E3CE96%22%2F%3E%3Ccircle%20cx%3D%22222%22%20cy%3D%22144%22%20r%3D%2212%22%20fill%3D%22%23E3CE96%22%2F%3E%3Ccircle%20cx%3D%22198%22%20cy%3D%22176%22%20r%3D%2214%22%20fill%3D%22%23E8D5A4%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-025","sku":"AKD-025","category":"sweets","nameHi":"मिल्क पाउडर","nameEn":"Dairy Milk Powder","descHi":"चाय, कॉफी और मिठाई के लिए तुरंत घुलने वाला पौष्टिक मिल्क पाउडर।","descEn":"Instant-dissolving spray-dried whole milk powder for travel, tea, and baking.","containerLabel":"Sealed Foil Pouch","featured":false,"inStock":true,"variants":[{"id":"200g","labelHi":"200 g","labelEn":"200 g","price":110,"mrp":120},{"id":"500g","labelHi":"500 g","labelEn":"500 g","price":255,"mrp":275},{"id":"1kg","labelHi":"1 kg","labelEn":"1 kg","price":485,"mrp":525}],"imagePrompt":"Studio product photography of a sleek matte white-and-purple dairy milk powder foil pouch beside a polished steel scoop filled with fine ivory milk powder on clean neutral stone, bright diffused lighting, sharp detail, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F4F7FC%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23DFE8F7%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%231D3587%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M132%2068%20H268%20L278%20222%20C278%20236%20122%20236%20122%20222%20Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23AEBEE0%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22132%22%20y%3D%2268%22%20width%3D%22136%22%20height%3D%2236%22%20rx%3D%226%22%20fill%3D%22%235B2B9E%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%2291%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20fill%3D%22%23F8D882%22%3EMILK%20POWDER%3C%2Ftext%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22166%22%20r%3D%2234%22%20fill%3D%22%23F4F1E8%22%20stroke%3D%22%23DDD6C3%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-026","sku":"AKD-026","category":"sweets","nameHi":"कंडेंस्ड मिल्क","nameEn":"Sweetened Condensed Milk","descHi":"खीर, केक, आइसक्रीम व शेक बनाने के लिए गाढ़ा मीठा दूध।","descEn":"Rich, silky sweetened condensed milk tin perfect for kheer, cakes, and mithai.","containerLabel":"Tin Can & Drizzle","featured":false,"inStock":true,"variants":[{"id":"200g","labelHi":"200 g टिन","labelEn":"200 g Tin","price":78,"mrp":85},{"id":"400g","labelHi":"400 g टिन","labelEn":"400 g Tin","price":142,"mrp":152}],"imagePrompt":"Studio product photography of an open brushed tin can of rich golden-ivory sweetened condensed milk with a thick glossy ribbon dripping from a metal spoon onto a white ceramic saucer, neutral bright studio backdrop, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFF4DC%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23F2D99C%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%237A4F0B%22%20opacity%3D%220.14%22%2F%3E%3Crect%20x%3D%22136%22%20y%3D%2276%22%20width%3D%22128%22%20height%3D%22156%22%20rx%3D%2214%22%20fill%3D%22%23E2E8F0%22%20stroke%3D%22%2394A3B8%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%2276%22%20rx%3D%2264%22%20ry%3D%2214%22%20fill%3D%22%23F8FAFC%22%20stroke%3D%22%2394A3B8%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22136%22%20y%3D%22106%22%20width%3D%22128%22%20height%3D%2292%22%20fill%3D%22%231D3587%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22146%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2212%22%20font-weight%3D%22700%22%20fill%3D%22%23F8D882%22%3ECONDENSED%3C%2Ftext%3E%3Ctext%20x%3D%22200%22%20y%3D%22168%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%20fill%3D%22%23FFFFFF%22%3ESWEET%20MILK%3C%2Ftext%3E%3C%2Fsvg%3E"},{"id":"akd-027","sku":"AKD-027","category":"sweets","nameHi":"केसर-इलायची श्रीखंड","nameEn":"Kesar-Elaichi Shrikhand","descHi":"ताज़े हंग कर्ड, असली केसर और इलायची से बना मखमली श्रीखंड।","descEn":"Velvety strained-yogurt dessert infused with saffron, cardamom, and nuts.","containerLabel":"Ceramic Serving Bowl","featured":true,"inStock":true,"variants":[{"id":"250g","labelHi":"250 g","labelEn":"250 g","price":95,"mrp":105},{"id":"500g","labelHi":"500 g","labelEn":"500 g","price":180,"mrp":200}],"imagePrompt":"Studio product photography of creamy saffron-yellow kesar elaichi shrikhand in an artisanal matte white ceramic bowl topped with saffron strands, slivered almonds, and crushed pistachios, brass spoon beside, soft daylight, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFF6DF%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23F3DEB0%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%238A5E14%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M108%20150%20C112%20222%20146%20238%20200%20238%20C254%20238%20288%20222%20292%20150%20Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23CFC7B6%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22150%22%20rx%3D%2292%22%20ry%3D%2222%22%20fill%3D%22%23F9D56E%22%20stroke%3D%22%23DFB445%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%22146%22%20r%3D%224%22%20fill%3D%22%234E8A3E%22%2F%3E%3Ccircle%20cx%3D%22222%22%20cy%3D%22152%22%20r%3D%224%22%20fill%3D%22%234E8A3E%22%2F%3E%3Cpath%20d%3D%22M192%20146%20L208%20142%22%20stroke%3D%22%23C43B1B%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-028","sku":"AKD-028","category":"sweets","nameHi":"रसगुल्ला / गुलाब जामुन टिन","nameEn":"Canned Rasgulla / Gulab Jamun","descHi":"शादी-पार्टी और त्योहारों के लिए शुद्ध चाशनी में डूबे नरम रसगुल्ला/जामुन।","descEn":"Festive sealed tins of spongy chhena rasgulla and rich khoya gulab jamun.","containerLabel":"Sealed Syrup Tin","featured":false,"inStock":true,"variants":[{"id":"500g","labelHi":"500 g टिन","labelEn":"500 g Tin","price":145,"mrp":165},{"id":"1kg","labelHi":"1 kg टिन","labelEn":"1 kg Tin","price":270,"mrp":300}],"imagePrompt":"Studio product photography of a classic sealed metal syrup sweet tin beside a glossy white serving bowl holding soft white spongy rasgulla and dark golden gulab jamun glistening in light syrup, neutral marble backdrop, soft daylight, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F8EEF0%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ECD4D8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%236E2130%22%20opacity%3D%220.14%22%2F%3E%3Crect%20x%3D%22108%22%20y%3D%2292%22%20width%3D%22102%22%20height%3D%22136%22%20rx%3D%2210%22%20fill%3D%22%23CBD5E1%22%20stroke%3D%22%2364748B%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22108%22%20y%3D%22122%22%20width%3D%22102%22%20height%3D%2272%22%20fill%3D%22%235B2B9E%22%2F%3E%3Ctext%20x%3D%22159%22%20y%3D%22156%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20fill%3D%22%23F8D882%22%3ESYRUP%20TIN%3C%2Ftext%3E%3Ccircle%20cx%3D%22258%22%20cy%3D%22186%22%20r%3D%2224%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23CBD5E1%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%22292%22%20cy%3D%22196%22%20r%3D%2224%22%20fill%3D%22%237D2F16%22%2F%3E%3Ccircle%20cx%3D%22272%22%20cy%3D%22212%22%20r%3D%2222%22%20fill%3D%22%23FFFDF8%22%20stroke%3D%22%23CBD5E1%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-029","sku":"AKD-029","category":"sweets","nameHi":"पेड़ा / मिल्क केक / कलाकंद","nameEn":"Peda / Milk Cake / Kalakand","descHi":"आगरा-ब्रज की प्रसिद्ध शुद्ध खोये की पारंपरिक मिठाइयाँ।","descEn":"Heritage Braj sweets crafted daily from pure reduced milk, saffron, and nuts.","containerLabel":"Golden Festive Platter","featured":true,"inStock":true,"variants":[{"id":"250g","labelHi":"250 g डिब्बा","labelEn":"250 g Box","price":140,"mrp":155},{"id":"500g","labelHi":"500 g डिब्बा","labelEn":"500 g Box","price":270,"mrp":295},{"id":"1kg","labelHi":"1 kg डिब्बा","labelEn":"1 kg Box","price":520,"mrp":560}],"imagePrompt":"Studio product photography of golden saffron kesar peda and caramelized milk cake slices neatly arranged on a polished antique brass platter garnished with pistachio flakes and saffron strands, soft editorial light, 8k quality, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFF5DF%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23F2DCB0%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%238A6318%22%20opacity%3D%220.14%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22212%22%20rx%3D%22132%22%20ry%3D%2226%22%20fill%3D%22%23D5AD55%22%20stroke%3D%22%239C731D%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22148%22%20cy%3D%22186%22%20rx%3D%2240%22%20ry%3D%2222%22%20fill%3D%22%23E8B84E%22%20stroke%3D%22%23C18C22%22%20stroke-width%3D%222%22%2F%3E%3Cellipse%20cx%3D%22250%22%20cy%3D%22186%22%20rx%3D%2240%22%20ry%3D%2222%22%20fill%3D%22%23E8B84E%22%20stroke%3D%22%23C18C22%22%20stroke-width%3D%222%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22150%22%20rx%3D%2244%22%20ry%3D%2224%22%20fill%3D%22%23F2CA66%22%20stroke%3D%22%23C18C22%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%22196%22%20cy%3D%22144%22%20r%3D%224%22%20fill%3D%22%234E8A3E%22%2F%3E%3Ccircle%20cx%3D%22208%22%20cy%3D%22146%22%20r%3D%223%22%20fill%3D%22%23C43B1B%22%2F%3E%3C%2Fsvg%3E"},{"id":"akd-030","sku":"AKD-030","category":"sweets","nameHi":"आइसक्रीम टब (मलाई कुल्फी)","nameEn":"Ice Cream Tub (Malai Kulfi)","descHi":"केसर-पिस्ता और गाढ़ी मलाई से बना क्रीमी फैमिली पैक आइसक्रीम टब।","descEn":"Ultra-creamy real-milk malai kulfi family tub studded with pistachio and saffron.","containerLabel":"Family Swirl Tub","featured":true,"inStock":true,"variants":[{"id":"500ml","labelHi":"500 ml टब","labelEn":"500 ml Tub","price":165,"mrp":185},{"id":"1l","labelHi":"1 L फैमिली टब","labelEn":"1 L Tub","price":295,"mrp":330}],"imagePrompt":"Studio product photography of an open matte stoneware family tub of creamy malai kulfi ice cream with rich swirls, saffron specks, and green pistachio slivers beside a polished steel scoop on cool white marble, soft studio light, no text.","fallbackSvg":"data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F4F0FC%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23E2DCF5%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23bg)%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22248%22%20rx%3D%22112%22%20ry%3D%2216%22%20fill%3D%22%234A2880%22%20opacity%3D%220.14%22%2F%3E%3Cpath%20d%3D%22M126%20118%20H274%20L262%20222%20C262%20238%20138%20238%20138%20222%20Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23B7ACD9%22%20stroke-width%3D%224%22%2F%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22118%22%20rx%3D%2274%22%20ry%3D%2218%22%20fill%3D%22%23FFF2CA%22%20stroke%3D%22%23C8921F%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M158%20118%20Q200%20100%20242%20118%22%20fill%3D%22none%22%20stroke%3D%22%23E5C062%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%22182%22%20cy%3D%22114%22%20r%3D%223%22%20fill%3D%22%234E8A3E%22%2F%3E%3Ccircle%20cx%3D%22218%22%20cy%3D%22116%22%20r%3D%223%22%20fill%3D%22%234E8A3E%22%2F%3E%3Crect%20x%3D%22148%22%20y%3D%22154%22%20width%3D%22104%22%20height%3D%2244%22%20rx%3D%228%22%20fill%3D%22%235B2B9E%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22180%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20fill%3D%22%23F8D882%22%3EMALAI%20KULFI%3C%2Ftext%3E%3C%2Fsvg%3E"}];
+const STORE_KEY = 'kamal_doodh_bhandar_standalone_v1';
+
+let state = {
+  lang: 'hi',
+  theme: 'blue-purple',
+  tab: 'catalog',
+  category: 'all',
+  search: '',
+  sort: 'featured',
+  speechRate: 1.0,
+  slot: 'morning',
+  custName: '',
+  custPhone: '',
+  custAddress: '',
+  custNote: '',
+  selectedVariants: {},
+  products: loadProducts(),
+  cart: [],
+};
+let activeAssetId = null;
+let editingProductId = null;
+
+function loadProducts(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(Array.isArray(parsed.products) && parsed.products.length > 0) return parsed.products;
+    }
+  } catch(e){}
+  return JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+}
+function saveProducts(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({version:'2.0', products: state.products, updatedAt: new Date().toISOString()})); }
+  catch(e){ toast('Storage full — remove large custom images or export JSON.'); }
+}
+function esc(v){ return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function inr(n){ return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+function t(hi,en){ return state.lang === 'hi' ? hi : en; }
+function getImg(p){ return p.customImage || p.fallbackSvg; }
+function getActiveVar(p){
+  const pick = state.selectedVariants[p.id];
+  return p.variants.find(v => v.id === pick) || p.variants[0];
+}
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(window.__tt); window.__tt = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function speak(text){
+  if(!('speechSynthesis' in window)){ toast('Speech narration not supported in this browser.'); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = state.lang === 'hi' ? 'hi-IN' : 'en-IN';
+  u.rate = state.speechRate;
+  window.speechSynthesis.speak(u);
+}
+function stopSpeech(){ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+function updateSpeechSpeed(v){ state.speechRate = Number(v) || 1; document.getElementById('speed-val').textContent = state.speechRate.toFixed(1)+'x'; }
+function setTheme(th){ state.theme = th; document.documentElement.setAttribute('data-theme', th); }
+function toggleLang(){ state.lang = state.lang === 'hi' ? 'en' : 'hi'; render(); }
+function setTab(tab){
+  state.tab = tab;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.mob-btn').forEach(b => b.classList.toggle('active', b.dataset.mob === tab));
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function setCat(c){ state.category = c; render(); }
+function selectVariant(pid, vid){ state.selectedVariants[pid] = vid; render(); }
+function addToCart(pid){
+  const p = state.products.find(x => x.id === pid);
+  if(!p || !p.inStock) return;
+  const v = getActiveVar(p);
+  const existing = state.cart.find(c => c.productId === pid && c.variantId === v.id);
+  if(existing) existing.qty += 1;
+  else state.cart.push({productId: pid, variantId: v.id, qty: 1});
+  updateCartBadge();
+  toast(t('कार्ट में जोड़ा गया: ', 'Added: ') + (state.lang==='hi'?p.nameHi:p.nameEn) + ' (' + v.labelEn + ')');
+}
+function updateCartQty(pid, vid, delta){
+  const idx = state.cart.findIndex(c => c.productId === pid && c.variantId === vid);
+  if(idx === -1) return;
+  state.cart[idx].qty += delta;
+  if(state.cart[idx].qty <= 0) state.cart.splice(idx,1);
+  updateCartBadge(); renderCart();
+}
+function updateCartBadge(){
+  const total = state.cart.reduce((s,c) => s + c.qty, 0);
+  document.getElementById('cart-count').textContent = total;
+  document.getElementById('mob-cart-count').textContent = total;
+}
+function buildItemWaUrl(p){
+  const v = getActiveVar(p);
+  const msg = BRAND.hubTitleEn + '\n*Product:* ' + p.nameEn + ' (' + p.nameHi + ')\n*Pack:* ' + v.labelEn + ' — ' + inr(v.price) + '\n*SKU:* ' + p.sku + '\nOrder via Kamal Doodh Bhandar: https://wa.me/' + BRAND.whatsapp;
+  return 'https://wa.me/' + BRAND.whatsapp + '?text=' + encodeURIComponent(msg);
+}
+function buildOrderWaUrl(){
+  let subtotal = 0;
+  const lines = state.cart.map((c,i) => {
+    const p = state.products.find(x => x.id === c.productId);
+    if(!p) return '';
+    const v = p.variants.find(x => x.id === c.variantId) || p.variants[0];
+    const amt = v.price * c.qty; subtotal += amt;
+    return (i+1)+'. '+p.nameEn+' ('+v.labelEn+') x '+c.qty+' = '+inr(amt);
+  }).filter(Boolean);
+  const slotTxt = state.slot === 'morning' ? 'Morning (6:00 AM - 10:00 AM)' : 'Evening (5:00 PM - 9:00 PM)';
+  const msg = [
+    '*' + BRAND.hubTitleEn + '*',
+    BRAND.poweredBy + ' | ' + BRAND.guideEn,
+    '----------------------------',
+    ...lines,
+    '----------------------------',
+    '*Total:* ' + inr(subtotal),
+    '*Delivery Slot:* ' + slotTxt,
+    state.custName ? '*Name:* ' + state.custName : '',
+    state.custPhone ? '*Phone:* ' + state.custPhone : '',
+    state.custAddress ? '*Address:* ' + state.custAddress : '',
+    state.custNote ? '*Note:* ' + state.custNote : '',
+  ].filter(Boolean).join('\n');
+  return 'https://wa.me/' + BRAND.whatsapp + '?text=' + encodeURIComponent(msg);
+}
+function openCart(){ renderCart(); document.getElementById('cart-bg').classList.add('open'); }
+function closeCart(){ document.getElementById('cart-bg').classList.remove('open'); }
+function renderCart(){
+  const body = document.getElementById('cart-body');
+  const foot = document.getElementById('cart-foot');
+  if(state.cart.length === 0){
+    body.innerHTML = '<p style="color:var(--muted);text-align:center;padding:40px 0">'+t('आपका कार्ट खाली है। उत्पाद चुनें।','Your cart is empty. Pick dairy products from the catalog.')+'</p>';
+    foot.innerHTML = '';
+    return;
+  }
+  let subtotal = 0, savings = 0;
+  body.innerHTML = state.cart.map(c => {
+    const p = state.products.find(x => x.id === c.productId);
+    if(!p) return '';
+    const v = p.variants.find(x => x.id === c.variantId) || p.variants[0];
+    subtotal += v.price * c.qty;
+    if(v.mrp && v.mrp > v.price) savings += (v.mrp - v.price) * c.qty;
+    return '<div class="cart-item">'
+      + '<img src="'+esc(getImg(p))+'" alt="'+esc(p.nameEn)+'" style="width:54px;height:42px;object-fit:cover;border-radius:8px;border:1px solid var(--border)"/>'
+      + '<div style="flex:1;min-width:0"><strong style="font-size:13px">'+esc(state.lang==='hi'?p.nameHi:p.nameEn)+'</strong><div style="font-size:12px;color:var(--muted)">'+esc(v.labelEn)+' • '+inr(v.price)+'</div></div>'
+      + '<div style="display:flex;align-items:center;gap:6px">'
+      + '<button class="btn btn-sm" onclick="updateCartQty(\''+esc(p.id)+'\',\''+esc(v.id)+'\',-1)">-</button>'
+      + '<strong>'+c.qty+'</strong>'
+      + '<button class="btn btn-sm" onclick="updateCartQty(\''+esc(p.id)+'\',\''+esc(v.id)+'\',1)">+</button>'
+      + '</div></div>';
+  }).join('')
+  + '<div style="margin-top:14px">'
+  + '<div style="font-size:12px;font-weight:700;margin-bottom:6px">'+t('डिलीवरी स्लॉट चुनें','Delivery Slot')+'</div>'
+  + '<div class="slot-row">'
+  + '<button class="slot-btn '+(state.slot==='morning'?'active':'')+'" onclick="state.slot=\'morning\';renderCart()">'+t('सुबह (6–10 AM)','Morning (6–10 AM)')+'</button>'
+  + '<button class="slot-btn '+(state.slot==='evening'?'active':'')+'" onclick="state.slot=\'evening\';renderCart()">'+t('शाम (5–9 PM)','Evening (5–9 PM)')+'</button>'
+  + '</div>'
+  + '<div style="display:grid;gap:8px">'
+  + '<input class="input" placeholder="'+t('ग्राहक का नाम','Customer Name')+'" value="'+esc(state.custName)+'" oninput="state.custName=this.value">'
+  + '<input class="input" placeholder="'+t('मोबाइल नंबर','Phone Number')+'" value="'+esc(state.custPhone)+'" oninput="state.custPhone=this.value">'
+  + '<input class="input" placeholder="'+t('पूरा पता (UP / आगरा)','Delivery Address')+'" value="'+esc(state.custAddress)+'" oninput="state.custAddress=this.value">'
+  + '<input class="input" placeholder="'+t('विशेष निर्देश (वैकल्पिक)','Optional Note')+'" value="'+esc(state.custNote)+'" oninput="state.custNote=this.value">'
+  + '</div></div>';
+  foot.innerHTML = '<div style="display:flex;justify-content:space-between;font-weight:800;font-size:16px;margin-bottom:4px"><span>'+t('कुल राशि','Total')+'</span><span>'+inr(subtotal)+'</span></div>'
+    + (savings>0 ? '<div style="font-size:12px;color:var(--wa);font-weight:700;margin-bottom:8px">'+t('बचत: ','MRP Savings: ')+inr(savings)+'</div>' : '')
+    + '<div style="display:flex;gap:8px">'
+    + '<button class="btn btn-wa" style="flex:1" onclick="window.open(buildOrderWaUrl(),\'_blank\',\'noopener\')">'+t('WhatsApp ऑर्डर भेजें','Order on WhatsApp')+'</button>'
+    + '<button class="btn btn-danger" onclick="state.cart=[];updateCartBadge();renderCart()">'+t('साफ़ करें','Clear')+'</button>'
+    + '</div>';
+}
+
+function openAssetModal(pid){
+  activeAssetId = pid;
+  const p = state.products.find(x => x.id === pid);
+  if(!p) return;
+  document.getElementById('asset-title').textContent = p.sku + ' — ' + p.nameEn + ' HD Asset';
+  document.getElementById('asset-body').innerHTML =
+    '<img src="'+esc(getImg(p))+'" alt="'+esc(p.nameEn)+'" style="width:100%;max-height:240px;object-fit:contain;background:var(--surface-soft);border-radius:12px;border:1px solid var(--border);margin-bottom:12px"/>'
+    + '<div style="font-size:12px;color:var(--muted);margin-bottom:6px"><strong>Container:</strong> '+esc(p.containerLabel)+'</div>'
+    + '<label style="font-size:12px;font-weight:700">Exact HD Studio Photography Prompt</label>'
+    + '<textarea class="textarea" rows="3" readonly style="margin:4px 0 8px">'+esc(p.imagePrompt)+'</textarea>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">'
+    + '<button class="btn btn-primary btn-sm" onclick="copyText(state.products.find(x=>x.id===activeAssetId).imagePrompt)">Copy Prompt</button>'
+    + '<button class="btn btn-sm" onclick="exportSvg(activeAssetId)">Export Offline SVG</button>'
+    + (p.customImage ? '<button class="btn btn-danger btn-sm" onclick="resetAsset(activeAssetId)">Reset to Built-in Art</button>' : '')
+    + '</div>'
+    + '<div style="border-top:1px solid var(--border);padding-top:12px;display:grid;gap:8px">'
+    + '<label style="font-size:12px;font-weight:700">Swap Image (Local File Upload — compressed offline)</label>'
+    + '<input type="file" accept="image/*" class="input" onchange="uploadAssetFile(event)"/>'
+    + '<label style="font-size:12px;font-weight:700">Or Paste Image URL</label>'
+    + '<div style="display:flex;gap:8px"><input id="asset-url-in" class="input" placeholder="https://..." /><button class="btn btn-purple" onclick="applyAssetUrl()">Apply</button></div>'
+    + '</div>';
+  document.getElementById('asset-bg').classList.add('open');
+}
+function closeAssetModal(){ document.getElementById('asset-bg').classList.remove('open'); }
+function copyText(txt){ navigator.clipboard?.writeText(txt).then(() => toast('Prompt copied!')).catch(() => toast('Copy failed — select manually.')); }
+function exportSvg(pid){
+  const p = state.products.find(x => x.id === pid); if(!p) return;
+  const raw = decodeURIComponent(p.fallbackSvg.replace(/^data:image\/svg\+xml;utf8,/, ''));
+  downloadFile(p.sku.toLowerCase()+'.svg', raw, 'image/svg+xml');
+}
+function resetAsset(pid){
+  const p = state.products.find(x => x.id === pid); if(!p) return;
+  delete p.customImage; saveProducts(); openAssetModal(pid); render(); toast('Reset to built-in art');
+}
+function applyAssetUrl(){
+  const url = document.getElementById('asset-url-in').value.trim();
+  if(!url) return;
+  const p = state.products.find(x => x.id === activeAssetId); if(!p) return;
+  p.customImage = url; saveProducts(); openAssetModal(p.id); render(); toast('Image updated');
+}
+function uploadAssetFile(ev){
+  const file = ev.target.files?.[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      const scale = Math.min(1, 640 / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const p = state.products.find(x => x.id === activeAssetId); if(!p) return;
+      p.customImage = c.toDataURL('image/jpeg', 0.78);
+      saveProducts(); openAssetModal(p.id); render(); toast('Custom photo saved offline!');
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function downloadFile(name, content, mime){
+  const blob = new Blob([content], {type: mime});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+function exportJson(){ downloadFile('kamal-doodh-bhandar-catalog.json', JSON.stringify({brand:BRAND, products: state.products}, null, 2), 'application/json'); }
+function exportPromptsJson(){
+  const pack = state.products.map(p => ({sku:p.sku, category:p.category, nameEn:p.nameEn, nameHi:p.nameHi, container:p.containerLabel, hdPrompt:p.imagePrompt}));
+  downloadFile('kamal-doodh-bhandar-30-hd-prompts.json', JSON.stringify(pack, null, 2), 'application/json');
+}
+function exportCsv(){
+  const rows = [['SKU','Category','Name EN','Name HI','Container','InStock','Featured','Variants']];
+  state.products.forEach(p => {
+    const vars = p.variants.map(v => v.labelEn+':Rs.'+v.price).join(' | ');
+    rows.push([p.sku, p.category, p.nameEn, p.nameHi, p.containerLabel, p.inStock?'Yes':'No', p.featured?'Yes':'No', vars]);
+  });
+  const csv = rows.map(r => r.map(x => '"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+  downloadFile('kamal-doodh-bhandar-rates.csv', csv, 'text/csv;charset=utf-8;');
+}
+function importJsonFile(ev){
+  const file = ev.target.files?.[0]; if(!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const parsed = JSON.parse(r.result);
+      const list = Array.isArray(parsed) ? parsed : parsed.products;
+      if(!Array.isArray(list) || !list.length) throw new Error('Invalid JSON');
+      state.products = list; saveProducts(); render(); toast('Catalog JSON imported!');
+    } catch(e){ toast('Invalid JSON file.'); }
+  };
+  r.readAsText(file);
+}
+function updateRate(pid, vid, val){
+  const p = state.products.find(x => x.id === pid); if(!p) return;
+  const v = p.variants.find(x => x.id === vid); if(!v) return;
+  v.price = Math.max(1, Number(val) || 1);
+  saveProducts();
+}
+function toggleStock(pid){
+  const p = state.products.find(x => x.id === pid); if(!p) return;
+  p.inStock = !p.inStock; saveProducts(); render();
+}
+function toggleFeatured(pid){
+  const p = state.products.find(x => x.id === pid); if(!p) return;
+  p.featured = !p.featured; saveProducts(); render();
+}
+function deleteProduct(pid){
+  state.products = state.products.filter(x => x.id !== pid);
+  saveProducts(); render(); toast('Product removed');
+}
+function resetCatalog(){
+  state.products = JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+  saveProducts(); render(); toast('Restored default 30-product catalog');
+}
+function openProductModal(pid){
+  editingProductId = pid || null;
+  const p = pid ? state.products.find(x => x.id === pid) : {
+    sku: 'AKD-' + String(state.products.length+1).padStart(3,'0'),
+    category: 'milk', nameEn: '', nameHi: '', descEn: '', descHi: '',
+    containerLabel: 'Dairy Pack', featured: false, inStock: true,
+    imagePrompt: '', variants: [{id:'500g',labelEn:'500 g',labelHi:'500 g',price:100,mrp:110}],
+  };
+  document.getElementById('prod-modal-title').textContent = pid ? 'Edit Product: '+p.sku : 'Add New Dairy Product';
+  document.getElementById('prod-modal-body').innerHTML =
+    '<form onsubmit="saveProductForm(event)" style="display:grid;gap:10px">'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+    + '<label style="font-size:12px">SKU<input required id="pm-sku" class="input" value="'+esc(p.sku)+'"></label>'
+    + '<label style="font-size:12px">Category<select id="pm-cat" class="select">'
+    + CATEGORIES.map(c => '<option value="'+c.id+'" '+(p.category===c.id?'selected':'')+'>'+esc(c.labelEn)+'</option>').join('')
+    + '</select></label></div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+    + '<label style="font-size:12px">Name (English)<input required id="pm-en" class="input" value="'+esc(p.nameEn)+'"></label>'
+    + '<label style="font-size:12px">Name (Hindi)<input required id="pm-hi" class="input" value="'+esc(p.nameHi)+'"></label></div>'
+    + '<label style="font-size:12px">Description (EN)<input id="pm-den" class="input" value="'+esc(p.descEn)+'"></label>'
+    + '<label style="font-size:12px">Description (HI)<input id="pm-dhi" class="input" value="'+esc(p.descHi)+'"></label>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'
+    + '<label style="font-size:12px">Pack Label<input required id="pm-vlbl" class="input" value="'+esc(p.variants[0]?.labelEn||'500 g')+'"></label>'
+    + '<label style="font-size:12px">Price (₹)<input required type="number" min="1" id="pm-vprc" class="input" value="'+esc(p.variants[0]?.price||100)+'"></label>'
+    + '<label style="font-size:12px">Container<input id="pm-cont" class="input" value="'+esc(p.containerLabel)+'"></label></div>'
+    + '<label style="font-size:12px">HD Studio Prompt<textarea id="pm-prm" class="textarea" rows="2">'+esc(p.imagePrompt)+'</textarea></label>'
+    + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">'
+    + '<button type="button" class="btn" onclick="closeProductModal()">Cancel</button>'
+    + '<button type="submit" class="btn btn-primary">Save Product</button></div></form>';
+  document.getElementById('prod-bg').classList.add('open');
+}
+function closeProductModal(){ document.getElementById('prod-bg').classList.remove('open'); }
+function saveProductForm(ev){
+  ev.preventDefault();
+  const sku = document.getElementById('pm-sku').value.trim();
+  const cat = document.getElementById('pm-cat').value;
+  const nameEn = document.getElementById('pm-en').value.trim();
+  const nameHi = document.getElementById('pm-hi').value.trim();
+  const descEn = document.getElementById('pm-den').value.trim() || nameEn;
+  const descHi = document.getElementById('pm-dhi').value.trim() || nameHi;
+  const vLbl = document.getElementById('pm-vlbl').value.trim();
+  const vPrice = Math.max(1, Number(document.getElementById('pm-vprc').value) || 1);
+  const cont = document.getElementById('pm-cont').value.trim() || 'Dairy Pack';
+  const prompt = document.getElementById('pm-prm').value.trim() || ('Studio product photo of '+nameEn+' in '+cont);
+  if(editingProductId){
+    const p = state.products.find(x => x.id === editingProductId);
+    if(p){
+      p.sku = sku; p.category = cat; p.nameEn = nameEn; p.nameHi = nameHi;
+      p.descEn = descEn; p.descHi = descHi; p.containerLabel = cont; p.imagePrompt = prompt;
+      if(p.variants[0]){ p.variants[0].labelEn = vLbl; p.variants[0].labelHi = vLbl; p.variants[0].price = vPrice; }
+    }
+  } else {
+    state.products.unshift({
+      id: 'akd-' + Date.now(), sku, category: cat, nameEn, nameHi, descEn, descHi,
+      containerLabel: cont, featured: false, inStock: true, imagePrompt: prompt,
+      variants: [{id:'v1',labelEn:vLbl,labelHi:vLbl,price:vPrice,mrp:Math.round(vPrice*1.08)}],
+      fallbackSvg: INITIAL_PRODUCTS[0].fallbackSvg,
+    });
+  }
+  saveProducts(); closeProductModal(); render(); toast('Product saved!');
+}
+
+function getFilteredProducts(){
+  const q = state.search.trim().toLowerCase();
+  let list = state.products.filter(p => {
+    if(state.category !== 'all' && p.category !== state.category) return false;
+    if(!q) return true;
+    return [p.sku,p.nameEn,p.nameHi,p.descEn,p.descHi,p.containerLabel].join(' ').toLowerCase().includes(q);
+  });
+  if(state.sort === 'price-asc') list = [...list].sort((a,b)=>a.variants[0].price-b.variants[0].price);
+  else if(state.sort === 'price-desc') list = [...list].sort((a,b)=>b.variants[0].price-a.variants[0].price);
+  else if(state.sort === 'name') list = [...list].sort((a,b)=>a.nameEn.localeCompare(b.nameEn));
+  else list = [...list].sort((a,b)=>(b.featured?1:0)-(a.featured?1:0));
+  return list;
+}
+
+function render(){
+  document.getElementById('hdr-title').textContent = t(BRAND.hubTitleHi, BRAND.hubTitleEn);
+  document.getElementById('hdr-sub').textContent = BRAND.poweredBy + ' • ' + t(BRAND.guideHi, BRAND.guideEn);
+  document.getElementById('lang-btn').textContent = state.lang === 'hi' ? 'Switch to English' : 'हिन्दी में देखें';
+  const root = document.getElementById('main-root');
+
+  if(state.tab === 'catalog'){
+    const list = getFilteredProducts();
+    const featCount = state.products.filter(p => p.featured).length;
+    root.innerHTML =
+      '<section class="hero">'
+      + '<div class="hero-meta"><span>★ '+t(BRAND.regionHi, BRAND.regionEn)+'</span><span>• '+BRAND.poweredBy+'</span><span>• '+t(BRAND.guideHi, BRAND.guideEn)+'</span></div>'
+      + '<h1>'+t(BRAND.hubTitleHi, BRAND.hubTitleEn)+'</h1>'
+      + '<p>'+t('ताज़ा दूध, मटका दही, लस्सी, मलाई पनीर, देसी घी, मक्खन, खोया व शुद्ध भारतीय मिठाइयों के 30 प्रामाणिक उत्पाद। पैक साइज चुनें, रेट देखें और सीधे WhatsApp पर ऑर्डर करें।','Complete 30-product dairy catalog across 5 categories with live pack-size variants, bilingual narration, HD asset prompt studio, and direct WhatsApp ordering.')+'</p>'
+      + '<div class="hero-cta">'
+      + '<a class="btn btn-wa" href="https://wa.me/'+BRAND.whatsapp+'?text='+encodeURIComponent('Hello Kamal Doodh Bhandar, I want to order fresh dairy products.')+'" target="_blank" rel="noopener">'+t('WhatsApp ऑर्डर','Order on WhatsApp')+'</a>'
+      + '<button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3)" onclick="setTab(\'print\')">'+t('PDF कैटलॉग प्रिंट','Catalog PDF View')+'</button>'
+      + '<button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3)" onclick="setTab(\'prompts\')">'+t('30 HD इमेज प्रॉम्प्ट','30 HD Prompts Pack')+'</button>'
+      + '</div></section>'
+      + '<section class="stats">'
+      + '<div class="stat"><div class="stat-v">'+state.products.length+'</div><div class="stat-l">'+t('कुल डेयरी उत्पाद','Total Dairy SKUs')+'</div></div>'
+      + '<div class="stat"><div class="stat-v">'+CATEGORIES.length+'</div><div class="stat-l">'+t('प्रमुख श्रेणियाँ','Product Categories')+'</div></div>'
+      + '<div class="stat"><div class="stat-v" style="color:var(--gold)">'+featCount+'</div><div class="stat-l">'+t('प्रीमियम गोल्ड आइटम','Featured Gold Items')+'</div></div>'
+      + '<div class="stat"><div class="stat-v" style="color:var(--wa)">2</div><div class="stat-l">'+t('डिलीवरी स्लॉट (सुबह/शाम)','Slots (Morning/Evening)')+'</div></div>'
+      + '</section>'
+      + '<section class="controls">'
+      + '<div class="controls-top">'
+      + '<input class="input" style="flex:1;min-width:200px" placeholder="'+t('खोजें: पनीर, घी, लस्सी, खोया, AKD-001...','Search: paneer, ghee, lassi, khoya, AKD-001...')+'" value="'+esc(state.search)+'" oninput="state.search=this.value;renderGridOnly()"/>'
+      + '<select class="select" style="width:auto;min-width:165px" onchange="state.sort=this.value;render()">'
+      + '<option value="featured" '+(state.sort==='featured'?'selected':'')+'>'+t('क्रम: प्रमुख पहले','Sort: Featured First')+'</option>'
+      + '<option value="price-asc" '+(state.sort==='price-asc'?'selected':'')+'>'+t('कम से अधिक मूल्य','Price: Low to High')+'</option>'
+      + '<option value="price-desc" '+(state.sort==='price-desc'?'selected':'')+'>'+t('अधिक से कम मूल्य','Price: High to Low')+'</option>'
+      + '<option value="name" '+(state.sort==='name'?'selected':'')+'>'+t('नाम (A–Z)','Name (A–Z)')+'</option>'
+      + '</select></div>'
+      + '<div class="cat-strip">'
+      + '<button class="cat-btn '+(state.category==='all'?'active':'')+'" onclick="setCat(\'all\')">'+t('सभी','All')+' ('+state.products.length+')</button>'
+      + CATEGORIES.map(c => {
+          const cnt = state.products.filter(p => p.category === c.id).length;
+          return '<button class="cat-btn '+(state.category===c.id?'active':'')+'" onclick="setCat(\''+c.id+'\')">'+esc(t(c.shortHi,c.shortEn))+' ('+cnt+')</button>';
+        }).join('')
+      + '</div></section>'
+      + '<div class="grid" id="catalog-grid">'+renderCardsHtml(list)+'</div>';
+  }
+  else if(state.tab === 'admin'){
+    root.innerHTML =
+      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:18px 0">'
+      + '<div><h2 style="margin:0">'+t('एडमिन पैनल व यूपी/आगरा रेट मैनेजर','Admin Panel & UP/Agra Rate Manager')+'</h2><div style="font-size:12.5px;color:var(--muted)">'+t('उत्पाद जोड़ें, भाव बदलें, JSON/CSV इम्पोर्ट व एक्सपोर्ट करें।','Edit live prices inline, toggle stock/featured, import or export JSON & CSV.')+'</div></div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:8px">'
+      + '<button class="btn btn-primary" onclick="openProductModal(null)">+ Add Product</button>'
+      + '<button class="btn" onclick="exportJson()">Export JSON</button>'
+      + '<button class="btn" onclick="exportCsv()">Export CSV</button>'
+      + '<button class="btn btn-purple" onclick="exportPromptsJson()">30 Prompts JSON</button>'
+      + '<label class="btn" style="cursor:pointer">Import JSON<input type="file" accept=".json" style="display:none" onchange="importJsonFile(event)"/></label>'
+      + '<button class="btn btn-danger" onclick="resetCatalog()">Reset 30</button>'
+      + '</div></div>'
+      + '<div class="table-wrap"><table><thead><tr><th>SKU</th><th>Product</th><th>Inline UP/Agra Variant Rates (₹)</th><th>Status</th><th>Actions</th></tr></thead><tbody>'
+      + state.products.map(p => '<tr>'
+          + '<td><strong>'+esc(p.sku)+'</strong><div style="font-size:11px;color:var(--muted)">'+esc(p.category)+'</div></td>'
+          + '<td><strong>'+esc(p.nameEn)+'</strong><div style="font-size:12px;color:var(--muted)">'+esc(p.nameHi)+'</div></td>'
+          + '<td><div style="display:flex;flex-wrap:wrap;gap:6px">'
+          + p.variants.map(v => '<label style="font-size:11px;display:inline-flex;align-items:center;gap:4px;background:var(--surface-soft);padding:3px 6px;border-radius:7px"><span>'+esc(v.labelEn)+'</span><input type="number" min="1" value="'+v.price+'" onchange="updateRate(\''+esc(p.id)+'\',\''+esc(v.id)+'\',this.value)" style="width:62px;padding:2px 4px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text)"/></label>').join('')
+          + '</div></td>'
+          + '<td><div style="display:flex;flex-direction:column;gap:4px">'
+          + '<button class="btn btn-sm" onclick="toggleStock(\''+esc(p.id)+'\')">'+(p.inStock?'In Stock':'Out')+'</button>'
+          + '<button class="btn btn-sm" onclick="toggleFeatured(\''+esc(p.id)+'\')">'+(p.featured?'★ Gold':'Std')+'</button>'
+          + '</div></td>'
+          + '<td><div style="display:flex;gap:6px;flex-wrap:wrap">'
+          + '<button class="btn btn-sm" onclick="openProductModal(\''+esc(p.id)+'\')">Edit</button>'
+          + '<button class="btn btn-sm" onclick="openAssetModal(\''+esc(p.id)+'\')">HD Art</button>'
+          + '<button class="btn btn-sm btn-danger" onclick="deleteProduct(\''+esc(p.id)+'\')">Del</button>'
+          + '</div></td></tr>').join('')
+      + '</tbody></table></div>';
+  }
+  else if(state.tab === 'prompts'){
+    const list = state.category === 'all' ? state.products : state.products.filter(p => p.category === state.category);
+    root.innerHTML =
+      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:18px 0">'
+      + '<div><h2 style="margin:0">30-Item HD Studio Photography Prompt Pack</h2><div style="font-size:12.5px;color:var(--muted)">Matched container prompts for every dairy SKU (glass bottle, clay matka, foil pouch, ghee jar, butter block, khoya thaal).</div></div>'
+      + '<button class="btn btn-purple" onclick="exportPromptsJson()">Download JSON Pack</button></div>'
+      + '<div class="cat-strip" style="margin-bottom:14px">'
+      + '<button class="cat-btn '+(state.category==='all'?'active':'')+'" onclick="setCat(\'all\')">All ('+state.products.length+')</button>'
+      + CATEGORIES.map(c => '<button class="cat-btn '+(state.category===c.id?'active':'')+'" onclick="setCat(\''+c.id+'\')">'+esc(c.shortEn)+'</button>').join('')
+      + '</div>'
+      + '<div style="display:grid;gap:10px">'
+      + list.map(p => '<div class="prompt-card">'
+          + '<img class="prompt-thumb" src="'+esc(getImg(p))+'" alt="'+esc(p.nameEn)+'"/>'
+          + '<div style="flex:1;min-width:0">'
+          + '<div><strong>'+esc(p.sku)+' — '+esc(p.nameEn)+'</strong> <span style="font-size:12px;color:var(--muted)">('+esc(p.nameHi)+' • '+esc(p.containerLabel)+')</span></div>'
+          + '<p class="prompt-txt">'+esc(p.imagePrompt)+'</p>'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+          + '<button class="btn btn-sm btn-primary" onclick="copyText(state.products.find(x=>x.id===\''+esc(p.id)+'\').imagePrompt)">Copy Prompt</button>'
+          + '<button class="btn btn-sm" onclick="openAssetModal(\''+esc(p.id)+'\')">Swap / Export Image</button>'
+          + '</div></div></div>').join('')
+      + '</div>';
+  }
+  else if(state.tab === 'print'){
+    root.innerHTML =
+      '<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin:18px 0;gap:10px;flex-wrap:wrap">'
+      + '<div><h2 style="margin:0">Printable A4 Dairy Catalog (PDF View)</h2><div style="font-size:12.5px;color:var(--muted)">Click Print / Save PDF to download a clean A4 rate catalog.</div></div>'
+      + '<button class="btn btn-primary" onclick="window.print()">Download / Print PDF</button></div>'
+      + '<section class="print-section">'
+      + '<div style="border-bottom:3px solid #1D3587;padding-bottom:12px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px">'
+      + '<div><h1 style="margin:0;color:#1D3587;font-size:24px">'+esc(BRAND.hubTitleEn)+'</h1><div style="font-size:12.5px;color:#475569">'+esc(BRAND.poweredBy)+' | '+esc(BRAND.guideEn)+' ('+esc(BRAND.phone)+')</div></div>'
+      + '<div style="text-align:right;font-size:12px;color:#475569">'+esc(BRAND.regionEn)+'<br/>'+esc(BRAND.email)+'</div></div>'
+      + CATEGORIES.map(c => {
+          const items = state.products.filter(p => p.category === c.id);
+          return '<div class="print-cat" style="margin-bottom:18px">'
+            + '<h3 style="margin:0 0 8px;color:#6B21A8;border-bottom:1px solid #E2E8F0;padding-bottom:4px">'+esc(c.labelEn)+' — '+esc(c.labelHi)+'</h3>'
+            + '<table style="font-size:12px"><thead><tr><th style="width:74px">SKU</th><th>Product</th><th style="width:140px">Container</th><th>Pack Sizes &amp; Rates</th></tr></thead><tbody>'
+            + items.map(p => '<tr><td><strong>'+esc(p.sku)+'</strong></td><td><strong>'+esc(p.nameEn)+'</strong><br/><span style="color:#475569">'+esc(p.nameHi)+'</span></td><td>'+esc(p.containerLabel)+'</td><td>'+p.variants.map(v=>esc(v.labelEn)+': <strong>'+inr(v.price)+'</strong>').join(' • ')+'</td></tr>').join('')
+            + '</tbody></table></div>';
+        }).join('')
+      + '<div style="font-size:11px;color:#64748B;text-align:center;margin-top:14px">'+esc(BRAND.website)+' • WhatsApp Orders: +91 '+esc(BRAND.phone)+'</div></section>';
+  }
+}
+
+function renderGridOnly(){
+  const g = document.getElementById('catalog-grid');
+  if(g) g.innerHTML = renderCardsHtml(getFilteredProducts());
+}
+function renderCardsHtml(list){
+  if(!list.length) return '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">'+t('कोई उत्पाद नहीं मिला।','No matching dairy products found.')+'</div>';
+  return list.map(p => {
+    const v = getActiveVar(p);
+    const save = v.mrp && v.mrp > v.price ? v.mrp - v.price : 0;
+    const spk = (state.lang==='hi' ? (p.nameHi + ' ' + p.descHi) : (p.nameEn + '. ' + p.descEn)) + ' ' + v.labelEn + ' ' + v.price + ' rupees';
+    return '<article class="card '+(p.featured?'featured':'')+'">'
+      + '<div class="card-img-wrap">'
+      + '<img class="card-img" src="'+esc(getImg(p))+'" alt="'+esc(p.nameEn)+'" loading="lazy"/>'
+      + '<span class="sku-tag">'+esc(p.sku)+'</span>'
+      + (p.featured ? '<span class="feat-tag">★ Gold</span>' : '')
+      + '<button class="img-swap-btn" onclick="openAssetModal(\''+esc(p.id)+'\')">HD Prompt</button>'
+      + '</div>'
+      + '<div class="card-body">'
+      + '<h3 class="card-title">'+esc(state.lang==='hi'?p.nameHi:p.nameEn)+'</h3>'
+      + '<p class="card-desc">'+esc(state.lang==='hi'?p.descHi:p.descEn)+'</p>'
+      + '<div class="variant-row">'
+      + p.variants.map(vx => '<button class="var-btn '+(vx.id===v.id?'active':'')+'" onclick="selectVariant(\''+esc(p.id)+'\',\''+esc(vx.id)+'\')">'+esc(state.lang==='hi'?vx.labelHi:vx.labelEn)+'</button>').join('')
+      + '</div>'
+      + '<div class="price-row"><span class="price">'+inr(v.price)+'</span>'+(save>0?'<span class="mrp">'+inr(v.mrp)+'</span><span class="save">Save '+inr(save)+'</span>':'')+'</div>'
+      + '<div class="card-actions">'
+      + '<button class="btn btn-primary btn-sm" '+(p.inStock?'':'disabled')+' onclick="addToCart(\''+esc(p.id)+'\')">'+(p.inStock?t('+ कार्ट में जोड़ें','+ Add to Cart'):t('स्टॉक खत्म','Out of Stock'))+'</button>'
+      + '<a class="btn btn-wa btn-sm" href="'+esc(buildItemWaUrl(p))+'" target="_blank" rel="noopener" title="Share on WhatsApp">WA</a>'
+      + '<button class="btn btn-sm" onclick="speak('+JSON.stringify(spk).replace(/"/g,'&quot;')+')" title="Listen">🔊</button>'
+      + '<button class="btn btn-sm" onclick="openAssetModal(\''+esc(p.id)+'\')" title="HD Asset Manager">🖼</button>'
+      + '</div></div></article>';
+  }).join('');
+}
+
+render();
+updateCartBadge();
+</script>
+</body>
+</html>
