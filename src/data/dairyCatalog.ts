@@ -1,6 +1,8 @@
 import { CategoryMeta, DairyHubState, DairyProduct } from '../types/dairy';
 import { DAIRY_SVGS } from './dairySvgArt';
 
+const publicAsset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\\/+/, '')}`;
+
 export const BRAND_INFO = {
   brandName: 'Kamal Doodh Bhandar',
   hubTitleEn: 'Kamal Doodh Bhandar — Dairy Products Hub',
@@ -16,7 +18,7 @@ export const BRAND_INFO = {
   email: 'realclassesguruji@gmail.com',
   regionEn: 'UP / Agra Fresh Market Rates',
   regionHi: 'यूपी / आगरा ताज़ा बाज़ार भाव',
-  heroImage: '/src/assets/images/hero_dairy_counter_1798199679161.jpg',
+  heroImage: publicAsset('src/assets/images/hero_dairy_counter_1798199679161.jpg'),
 };
 
 export const DAIRY_CATEGORIES: CategoryMeta[] = [
@@ -77,7 +79,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a chilled full cream milk foil pouch beside a clear glass bottle brimming with rich white milk on clean white marble, royal blue and subtle gold studio lighting, shallow depth of field, 8k commercial dairy photo, no text.',
-    photoUrl: '/src/assets/images/product_fresh_milk_1798199680208.jpg',
+    photoUrl: publicAsset('src/assets/images/product_fresh_milk_1798199680208.jpg'),
     fallbackSvg: DAIRY_SVGS.fullCreamMilk,
   },
   {
@@ -215,7 +217,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a rustic terracotta clay matka pot overflowing with thick creamy white dahi and a delicate top malai skin, wooden spoon resting beside on neutral light linen stone surface, soft diffused lighting, no text.',
-    photoUrl: '/src/assets/images/product_matka_dahi_1798199680671.jpg',
+    photoUrl: publicAsset('src/assets/images/product_matka_dahi_1798199680671.jpg'),
     fallbackSvg: DAIRY_SVGS.matkaCurd,
   },
   {
@@ -293,7 +295,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of two chilled tall fluted glasses containing golden mango lassi and pink rose lassi garnished with saffron threads and rose petals on bright neutral marble, editorial food photography, no text.',
-    photoUrl: '/src/assets/images/product_mango_lassi_1798233712834.jpg',
+    photoUrl: publicAsset('src/assets/images/product_mango_lassi_1798233712834.jpg'),
     fallbackSvg: DAIRY_SVGS.mangoRoseLassi,
   },
 
@@ -316,7 +318,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of neat velvety white fresh Indian malai paneer cubes stacked cleanly on a pale marble slab with a single fresh coriander leaf, soft cool side light, 8k minimalist luxury dairy photography, no text.',
-    photoUrl: '/src/assets/images/product_malai_paneer_1798199681574.jpg',
+    photoUrl: publicAsset('src/assets/images/product_malai_paneer_1798199681574.jpg'),
     fallbackSvg: DAIRY_SVGS.malaiPaneer,
   },
   {
@@ -336,7 +338,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of uniform golden processed cheddar cheese cubes neatly stacked on a bright white marble board with a royal blue ceramic plate accent, clean soft studio light, commercial quality, no text.',
-    photoUrl: '/src/assets/images/product_cheese_selection_1798233713694.jpg',
+    photoUrl: publicAsset('src/assets/images/product_cheese_selection_1798233713694.jpg'),
     fallbackSvg: DAIRY_SVGS.cheeseCubes,
   },
   {
@@ -456,7 +458,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a crystal-clear glass jar filled with luminous golden granular Indian desi ghee with a brass lid and small brass ladle dipping in on clean white marble, warm golden side light, luxury 8k quality, no text.',
-    photoUrl: '/src/assets/images/product_desi_ghee_1798199683673.jpg',
+    photoUrl: publicAsset('src/assets/images/product_desi_ghee_1798199683673.jpg'),
     fallbackSvg: DAIRY_SVGS.desiGhee,
   },
   {
@@ -496,7 +498,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a smooth golden rectangular salted butter block with parchment foil partially peeled on a white porcelain dish beside a steel knife and delicate butter curl, clean marble surface, bright studio light, no text.',
-    photoUrl: '/src/assets/images/product_butter_block_1798233713804.jpg',
+    photoUrl: publicAsset('src/assets/images/product_butter_block_1798233713804.jpg'),
     fallbackSvg: DAIRY_SVGS.saltedButter,
   },
   {
@@ -539,7 +541,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of fresh grainy pale-cream Indian khoya mawa mounded on a gleaming round brass thaal platter garnished with green cardamom pods, clean soft off-white stone surface, gentle daylight, 8k commercial photo, no text.',
-    photoUrl: '/src/assets/images/product_khoya_thaal_1798233715278.jpg',
+    photoUrl: publicAsset('src/assets/images/product_khoya_thaal_1798233715278.jpg'),
     fallbackSvg: DAIRY_SVGS.khoyaMawa,
   },
   {
@@ -598,7 +600,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of creamy saffron-yellow kesar elaichi shrikhand in an artisanal matte white ceramic bowl topped with saffron strands, slivered almonds, and crushed pistachios, brass spoon beside, soft daylight, no text.',
-    photoUrl: '/src/assets/images/product_shrikhand_bowl_1798233714776.jpg',
+    photoUrl: publicAsset('src/assets/images/product_shrikhand_bowl_1798233714776.jpg'),
     fallbackSvg: DAIRY_SVGS.shrikhand,
   },
   {
@@ -638,7 +640,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of golden saffron kesar peda and caramelized milk cake slices neatly arranged on a polished antique brass platter garnished with pistachio flakes and saffron strands, soft editorial light, 8k quality, no text.',
-    photoUrl: '/src/assets/images/product_kesar_peda_1798199681021.jpg',
+    photoUrl: publicAsset('src/assets/images/product_kesar_peda_1798199681021.jpg'),
     fallbackSvg: DAIRY_SVGS.pedaPlatter,
   },
   {
@@ -658,7 +660,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of an open matte stoneware family tub of creamy malai kulfi ice cream with rich swirls, saffron specks, and green pistachio slivers beside a polished steel scoop on cool white marble, soft studio light, no text.',
-    photoUrl: '/src/assets/images/product_ice_cream_tub_1798233712972.jpg',
+    photoUrl: publicAsset('src/assets/images/product_ice_cream_tub_1798233712972.jpg'),
     fallbackSvg: DAIRY_SVGS.iceCreamTub,
   },
 ];
