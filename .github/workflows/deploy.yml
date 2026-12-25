@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -20,16 +20,42 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
       - name: Build production site
         run: bun run build
+
+      - name: Verify production output
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s dist/index.html
+          if grep -qE 'src="/src/main\\.(tsx|jsx|ts|js)"' dist/index.html; then
+            echo "ERROR: Uncompiled source entry point found in dist/index.html"
+            exit 1
+          fi
+          if ! grep -q '/Onlinemilkstore/assets/' dist/index.html; then
+            echo "ERROR: GitHub Pages asset base path is missing from dist/index.html"
+            cat dist/index.html
+            exit 1
+          fi
+          echo "Production HTML verified:"
+          sed -n '1,100p' dist/index.html
+          echo "Production files:"
+          find dist -maxdepth 2 -type f | sort | head -200
+          test -n "$(find dist/assets -maxdepth 1 -type f -name '*.js' -print -quit)"
+          test -n "$(find dist/assets -maxdepth 1 -type f -name '*.css' -print -quit)"
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
