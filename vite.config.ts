@@ -5,7 +5,8 @@ import path from 'path';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-const repoBase = '/Onlinemilkstore/';
+const repoBase =
+  process.env.VITE_BASE || (process.env.GITHUB_ACTIONS === 'true' ? '/Onlinemilkstore/' : '/');
 
 export default defineConfig(() => ({
   base: repoBase,
@@ -35,6 +36,7 @@ export default defineConfig(() => ({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,woff,woff2}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -48,7 +50,7 @@ export default defineConfig(() => ({
           },
         ],
       },
-      devOptions: { enabled: true, type: 'module' },
+      devOptions: { enabled: false },
     }),
     // Preserve generated image assets that are loaded dynamically by the app.
     {

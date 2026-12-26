@@ -23,12 +23,18 @@ import { AdminErpView } from './components/AdminErpView';
 import { AssetManagerModal } from './components/AssetManagerModal';
 import { CustomerPortalView } from './components/CustomerPortalView';
 import { DairyCartDrawer } from './components/DairyCartDrawer';
+import { ImagesPanelView } from './components/ImagesPanelView';
 import { PrintCatalogView } from './components/PrintCatalogView';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { PromptsPackView } from './components/PromptsPackView';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
 import { useAuth } from './context/AuthContext';
-import { BRAND_INFO, createInitialDairyState, DAIRY_CATEGORIES } from './data/dairyCatalog';
+import {
+  BRAND_INFO,
+  createInitialDairyState,
+  DAIRY_CATEGORIES,
+  normalizeAssetUrl,
+} from './data/dairyCatalog';
 import { useOnlineStatus } from './hooks/usePWAInstall';
 import {
   createCloudOrder,
@@ -114,18 +120,29 @@ export default function App() {
   });
 
   const [state, setState] = useState<DairyHubState>(() => {
+    const initial = createInitialDairyState();
+    const initialById = new Map(initial.products.map((p) => [p.id, p]));
     try {
       const raw = localStorage.getItem(STATE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as DairyHubState;
         if (parsed && Array.isArray(parsed.products) && parsed.products.length > 0) {
-          return parsed;
+          const mergedProducts = parsed.products.map((p) => {
+            const fresh = initialById.get(p.id);
+            if (!fresh) return p;
+            return {
+              ...p,
+              photoUrl: fresh.photoUrl || normalizeAssetUrl(p.photoUrl),
+              fallbackSvg: fresh.fallbackSvg,
+            };
+          });
+          return { ...parsed, products: mergedProducts };
         }
       }
     } catch {
       // Fallback to default 30-item catalog
     }
-    return createInitialDairyState();
+    return initial;
   });
 
   const [cart, setCart] = useState<DairyCartItem[]>(() => {
@@ -228,11 +245,25 @@ export default function App() {
 
   // Live Firestore public subscriptions (falls back silently to bundled 30 items if empty/offline)
   useEffect(() => {
+    const initialById = new Map(createInitialDairyState().products.map((p) => [p.id, p]));
     const unsubProducts = subscribePublicProducts((cloudProds) => {
       if (cloudProds.length > 0) {
+        const merged = cloudProds.map((cp) => {
+          const fresh = initialById.get(cp.id);
+          const normalizedCloudUrl = normalizeAssetUrl(cp.photoUrl);
+          return {
+            ...cp,
+            photoUrl:
+              (normalizedCloudUrl && !normalizedCloudUrl.includes('/src/assets/images/')
+                ? normalizedCloudUrl
+                : fresh?.photoUrl || normalizedCloudUrl),
+            fallbackSvg: fresh?.fallbackSvg || cp.fallbackSvg,
+          };
+        });
+        setImgErrors({});
         setState((prev) => ({
           ...prev,
-          products: cloudProds,
+          products: merged,
           lastUpdated: new Date().toISOString(),
         }));
       }
@@ -498,6 +529,7 @@ export default function App() {
 
   const navItems: { id: DairyTab; hi: string; en: string }[] = [
     { id: 'catalog', hi: 'कैटलॉग', en: 'Catalog' },
+    { id: 'images', hi: 'इमेज पैनल', en: 'Images' },
     { id: 'orders', hi: 'ऑर्डर', en: 'Orders' },
     { id: 'account', hi: 'खाता', en: 'Account' },
     { id: 'prompts', hi: 'प्रॉम्प्ट्स', en: 'Prompts' },
@@ -601,6 +633,19 @@ export default function App() {
             </div>
 
             <PWAInstallButton lang={lang} />
+
+            <button
+              type="button"
+              onClick={() => setTab('images')}
+              className={`md:hidden inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
+                tab === 'images'
+                  ? 'border-[var(--ak-brand)] bg-[var(--ak-brand)] text-white'
+                  : 'border-[var(--ak-border)] bg-[var(--ak-surface)] text-[var(--ak-ink)]'
+              }`}
+            >
+              <ImageIcon className="w-3.5 h-3.5" />
+              <span>{lang === 'hi' ? 'इमेज पैनल' : 'Images'}</span>
+            </button>
 
             <a
               href={`${import.meta.env.BASE_URL}apna-kirana-standalone.html`}
@@ -1037,6 +1082,23 @@ export default function App() {
             addresses={savedAddresses}
             favorites={favorites}
             onRepeatOrder={handleRepeatOrder}
+            onNotify={notify}
+          />
+        )}
+
+        {tab === 'images' && (
+          <ImagesPanelView
+            lang={lang}
+            products={state.products}
+            onOpenAssetModal={(p) => setAssetProductId(p.id)}
+            onOpenDetailModal={(p) => setDetailProductId(p.id)}
+            onResetCustomImage={(productId) => {
+              handleUpdateImage(productId, undefined);
+              notify(
+                lang === 'hi' ? 'डिफ़ॉल्ट इमेज पुनर्स्थापित हुई।' : 'Restored default image.',
+                'info'
+              );
+            }}
             onNotify={notify}
           />
         )}

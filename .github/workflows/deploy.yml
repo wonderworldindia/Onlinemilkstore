@@ -36,6 +36,8 @@ jobs:
         run: bun test src/utils/dairyHub.test.ts src/utils/business.test.ts
 
       - name: Build production site
+        env:
+          VITE_BASE: /Onlinemilkstore/
         run: bun run build
 
       - name: Verify production output

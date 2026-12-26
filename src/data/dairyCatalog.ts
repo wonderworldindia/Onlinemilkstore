@@ -1,7 +1,28 @@
 import { CategoryMeta, DairyHubState, DairyProduct } from '../types/dairy';
 import { DAIRY_SVGS } from './dairySvgArt';
 
-const publicAsset = (path: string) => `${import.meta.env.BASE_URL}${path.startsWith('/') ? path.slice(1) : path}`;
+const getBaseUrl = () =>
+  (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
+
+const publicAsset = (path: string) =>
+  `${getBaseUrl()}${path.startsWith('/') ? path.slice(1) : path}`;
+
+export function normalizeAssetUrl(url?: string): string | undefined {
+  if (!url) return url;
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/Onlinemilkstore/src/assets/')) {
+    return publicAsset(trimmed.slice('/Onlinemilkstore'.length));
+  }
+  if (trimmed.startsWith('/src/assets/')) {
+    return publicAsset(trimmed);
+  }
+  return trimmed;
+}
+
+export const CATALOG_PDF_URL = publicAsset(
+  'assets/aistudio/Apna-Kirana-Dairy-Catalog-2026-12-26_b0f35fd5.pdf'
+);
 
 export const BRAND_INFO = {
   brandName: 'Kamal Doodh Bhandar',
@@ -137,6 +158,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a vintage clear glass milk bottle with a brushed gold cap holding creamy pale-yellow A2 cow milk beside a small marigold flower on light stone surface, warm golden morning rim light, 8k editorial shot, no text.',
+    photoUrl: publicAsset('src/assets/images/product_cow_milk_1798246006551.jpg'),
     fallbackSvg: DAIRY_SVGS.cowMilk,
   },
   {
@@ -157,6 +179,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a traditional polished stainless steel Indian milk jug (dudhiya dolchi) filled with thick creamy buffalo milk next to a brass tumbler on pale travertine marble, diffused daylight, commercial quality, no text.',
+    photoUrl: publicAsset('src/assets/images/product_buffalo_milk_1798246005693.jpg'),
     fallbackSvg: DAIRY_SVGS.buffaloMilk,
   },
   {
@@ -276,6 +299,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a traditional terracotta kulhad cup filled with rich thick creamy sweet lassi, topped with a generous dollop of white malai and crushed green pistachios on neutral stone backdrop, soft daylight, no text.',
+    photoUrl: publicAsset('src/assets/images/product_kulhad_lassi_1798246006211.jpg'),
     fallbackSvg: DAIRY_SVGS.sweetLassi,
   },
   {
@@ -379,6 +403,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a fresh white mozzarella cheese block beside finely shredded mozzarella strands on cool white marble slab, crisp soft natural window light, clean commercial food styling, no text.',
+    photoUrl: publicAsset('src/assets/images/product_mozzarella_cheese_1798246006499.jpg'),
     fallbackSvg: DAIRY_SVGS.mozzarella,
   },
   {
@@ -479,6 +504,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a luxury tall amber-gold glass jar of pure cow bilona ghee with wooden honey-style dipper and saffron threads on pale travertine marble, radiant soft daylight, editorial food photography, no text.',
+    photoUrl: publicAsset('src/assets/images/product_cow_ghee_1798246006777.jpg'),
     fallbackSvg: DAIRY_SVGS.cowGhee,
   },
   {
@@ -620,6 +646,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a classic sealed metal syrup sweet tin beside a glossy white serving bowl holding soft white spongy rasgulla and dark golden gulab jamun glistening in light syrup, neutral marble backdrop, soft daylight, no text.',
+    photoUrl: publicAsset('src/assets/images/product_rasgulla_jamun_1798246006898.jpg'),
     fallbackSvg: DAIRY_SVGS.rasgullaTin,
   },
   {
