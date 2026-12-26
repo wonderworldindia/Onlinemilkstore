@@ -212,7 +212,7 @@ export default function App() {
         lang === 'hi'
           ? 'कमल दूध भण्डार का ऑनलाइन डेयरी कैटलॉग देखें और आसानी से ऑर्डर करें।'
           : 'Explore the Kamal Doodh Bhandar online dairy catalogue and order easily.',
-      url: window.location.href,
+      url: `${window.location.origin}${window.location.pathname}`,
     };
 
     if (navigator.share) {
