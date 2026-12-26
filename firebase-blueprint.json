@@ -1,0 +1,392 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Authenticated user profile and least-privilege role record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "description": "Verified email address" },
+        "displayName": { "type": "string", "description": "Full display name" },
+        "phone": { "type": "string", "description": "Contact phone number" },
+        "role": { "type": "string", "enum": ["customer", "delivery"], "description": "User role (admin privileges live in admins collection)" },
+        "emailVerified": { "type": "boolean" },
+        "deletionRequested": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "Address": {
+      "title": "Saved Address",
+      "description": "Customer saved delivery address inside users subcollection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "recipientName": { "type": "string" },
+        "phone": { "type": "string" },
+        "street": { "type": "string" },
+        "area": { "type": "string" },
+        "landmark": { "type": "string" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "label", "recipientName", "phone", "street", "area", "isDefault", "createdAt"]
+    },
+    "Favorite": {
+      "title": "Favorite Product",
+      "description": "Customer favorite product reference.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "sku": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "sku", "createdAt"]
+    },
+    "Admin": {
+      "title": "Admin Role Record",
+      "description": "Verified administrator access control record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["owner", "manager", "staff"] },
+        "active": { "type": "boolean" },
+        "grantedBy": { "type": "string" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "active", "grantedBy", "grantedAt"]
+    },
+    "Category": {
+      "title": "Product Category",
+      "description": "Dairy catalog category metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "labelHi": { "type": "string" },
+        "labelEn": { "type": "string" },
+        "shortHi": { "type": "string" },
+        "shortEn": { "type": "string" },
+        "sortOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "labelHi", "labelEn", "shortHi", "shortEn", "sortOrder", "active", "updatedAt"]
+    },
+    "Product": {
+      "title": "Dairy Product",
+      "description": "Catalog product with pack-size variants, stock limits, and safe image URL.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "sku": { "type": "string" },
+        "category": { "type": "string", "enum": ["milk", "curd", "paneer", "ghee", "sweets"] },
+        "nameHi": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "descHi": { "type": "string" },
+        "descEn": { "type": "string" },
+        "containerLabel": { "type": "string" },
+        "featured": { "type": "boolean" },
+        "inStock": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "stockQty": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "dailyStockLimit": { "type": "number" },
+        "variants": { "type": "array", "description": "1 to 10 pack-size variants" },
+        "imagePrompt": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "sku",
+        "category",
+        "nameHi",
+        "nameEn",
+        "descHi",
+        "descEn",
+        "containerLabel",
+        "featured",
+        "inStock",
+        "enabled",
+        "stockQty",
+        "lowStockThreshold",
+        "dailyStockLimit",
+        "variants",
+        "imagePrompt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Customer Order",
+      "description": "Cloud-persisted dairy order with 6 lifecycle statuses and idempotency key.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "userId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "customerEmail": { "type": "string" },
+        "deliveryAddress": { "type": "string" },
+        "deliveryArea": { "type": "string" },
+        "deliveryDate": { "type": "string" },
+        "deliverySlotId": { "type": "string" },
+        "deliverySlotLabel": { "type": "string" },
+        "note": { "type": "string" },
+        "items": { "type": "array", "description": "1 to 30 ordered line items" },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "couponCode": { "type": "string" },
+        "deliveryCharge": { "type": "number" },
+        "total": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cod", "upi_record"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "recorded", "verified"] },
+        "paymentRef": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["new", "confirmed", "preparing", "out_for_delivery", "delivered", "cancelled"]
+        },
+        "assignedDeliveryName": { "type": "string" },
+        "assignedDeliveryPhone": { "type": "string" },
+        "statusHistory": { "type": "array", "description": "Bounded status history up to 20 entries" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "orderNumber",
+        "idempotencyKey",
+        "userId",
+        "customerName",
+        "customerPhone",
+        "deliveryAddress",
+        "deliveryArea",
+        "deliveryDate",
+        "deliverySlotId",
+        "items",
+        "subtotal",
+        "discountAmount",
+        "deliveryCharge",
+        "total",
+        "paymentMethod",
+        "paymentStatus",
+        "status",
+        "statusHistory",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Customer": {
+      "title": "Customer Record",
+      "description": "CRM record linked to an authenticated customer UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "defaultAddress": { "type": "string" },
+        "defaultArea": { "type": "string" },
+        "totalOrders": { "type": "number" },
+        "totalSpent": { "type": "number" },
+        "deletionRequested": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "phone", "totalOrders", "totalSpent", "deletionRequested", "createdAt", "updatedAt"]
+    },
+    "InventoryEntry": {
+      "title": "Inventory Ledger Record",
+      "description": "Admin-managed live stock and daily quota per product.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "sku": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "currentStock": { "type": "number" },
+        "dailyLimit": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "lastReason": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "sku", "nameEn", "currentStock", "dailyLimit", "lowStockThreshold", "updatedBy", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "Payment Record",
+      "description": "COD or manual UPI payment verification record (no online gateway).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orderId": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "userId": { "type": "string" },
+        "method": { "type": "string", "enum": ["cod", "upi_record"] },
+        "amount": { "type": "number" },
+        "referenceNote": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "recorded", "verified", "refunded"] },
+        "recordedBy": { "type": "string" },
+        "recordedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "orderNumber", "userId", "method", "amount", "status", "recordedBy", "recordedAt", "updatedAt"]
+    },
+    "DeliverySlot": {
+      "title": "Delivery Slot",
+      "description": "Configured delivery window, service areas, and fees.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "labelHi": { "type": "string" },
+        "labelEn": { "type": "string" },
+        "windowText": { "type": "string" },
+        "areas": { "type": "array", "description": "Serviceable areas list (max 25)" },
+        "charge": { "type": "number" },
+        "freeAbove": { "type": "number" },
+        "capacity": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "labelHi", "labelEn", "windowText", "areas", "charge", "freeAbove", "capacity", "active", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "Store Settings",
+      "description": "Public non-sensitive store configuration, coupons, and delivery policy.",
+      "type": "object",
+      "properties": {
+        "storeNameHi": { "type": "string" },
+        "storeNameEn": { "type": "string" },
+        "phonePrimary": { "type": "string" },
+        "phoneSecondary": { "type": "string" },
+        "whatsappPrimary": { "type": "string" },
+        "addressHi": { "type": "string" },
+        "addressEn": { "type": "string" },
+        "upiId": { "type": "string" },
+        "defaultDeliveryCharge": { "type": "number" },
+        "freeDeliveryAbove": { "type": "number" },
+        "coupons": { "type": "array", "description": "Active discount coupons (max 15)" },
+        "onlinePaymentsEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "storeNameHi",
+        "storeNameEn",
+        "phonePrimary",
+        "phoneSecondary",
+        "whatsappPrimary",
+        "defaultDeliveryCharge",
+        "freeDeliveryAbove",
+        "coupons",
+        "onlinePaymentsEnabled",
+        "updatedAt"
+      ]
+    },
+    "SecuritySettings": {
+      "title": "Admin Security Settings",
+      "description": "Admin-only convenience PIN hash and security metadata.",
+      "type": "object",
+      "properties": {
+        "pinEnabled": { "type": "boolean" },
+        "pinHash": { "type": "string" },
+        "pinSalt": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pinEnabled", "updatedBy", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "Admin Activity Log",
+      "description": "Append-only audit trail for administrative operations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "entityType": { "type": "string" },
+        "entityId": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorEmail", "action", "entityType", "entityId", "summary", "createdAt"]
+    },
+    "DeletionRequest": {
+      "title": "Account Deletion Request",
+      "description": "Customer-initiated account deletion request reviewed by admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "email", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Authenticated user profile (owner read/write own; admin bounded read)."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/Address" },
+      "description": "Private customer delivery addresses."
+    },
+    "/users/{userId}/favorites/{productId}": {
+      "schema": { "$ref": "#/entities/Favorite" },
+      "description": "Private customer favorite products."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Administrator role verification records."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Public read, admin write dairy categories."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public read, admin write 30+ dairy products."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders (owner/admin access; immutable deletes disabled)."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer CRM records linked by UID."
+    },
+    "/inventory/{productId}": {
+      "schema": { "$ref": "#/entities/InventoryEntry" },
+      "description": "Admin-only stock and daily quota ledger."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Payment verification records (COD / manual UPI only)."
+    },
+    "/deliverySlots/{slotId}": {
+      "schema": { "$ref": "#/entities/DeliverySlot" },
+      "description": "Public read, admin write delivery slots and serviceable areas."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Storefront configuration (`store` is public read; `security` is admin-only)."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Append-only admin audit trail."
+    },
+    "/deletionRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/DeletionRequest" },
+      "description": "Customer account deletion requests."
+    }
+  }
+}

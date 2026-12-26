@@ -1,0 +1,562 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedEmail() && request.auth.token.email == "wonderworldadmin@gmail.com";
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (
+        isVerifiedEmail() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBoundedList() {
+      return request.query.limit != null && request.query.limit <= 100;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isSafeString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isSafeOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isSafeImageUrl(url) {
+      return url is string && url.size() <= 500 && (
+        url.matches('^https://.*') ||
+        url.matches('^http://.*') ||
+        url.matches('^/src/assets/.*') ||
+        url.matches('^/.*\\.png$') ||
+        url.matches('^/.*\\.jpg$')
+      );
+    }
+
+    function isValidNonNegNumber(n, maxVal) {
+      return n is number && n >= 0 && n <= maxVal;
+    }
+
+    function isValidUserDoc(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'phone', 'role', 'emailVerified', 'deletionRequested', 'createdAt', 'updatedAt']) &&
+        data.uid == userId &&
+        isSafeString(data.email, 3, 180) &&
+        isSafeString(data.displayName, 1, 120) &&
+        isSafeOptionalString(data, 'phone', 20) &&
+        data.role in ['customer', 'delivery'] &&
+        (!('emailVerified' in data) || data.emailVerified is bool) &&
+        (!('deletionRequested' in data) || data.deletionRequested is bool) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAddressDoc(data) {
+      return data.keys().hasAll(['id', 'label', 'recipientName', 'phone', 'street', 'area', 'isDefault', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'label', 'recipientName', 'phone', 'street', 'area', 'landmark', 'isDefault', 'createdAt']) &&
+        isValidId(data.id) &&
+        isSafeString(data.label, 1, 40) &&
+        isSafeString(data.recipientName, 1, 100) &&
+        isSafeString(data.phone, 7, 20) &&
+        isSafeString(data.street, 3, 250) &&
+        isSafeString(data.area, 2, 100) &&
+        isSafeOptionalString(data, 'landmark', 120) &&
+        data.isDefault is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidFavoriteDoc(data, productId) {
+      return data.keys().hasAll(['productId', 'sku', 'createdAt']) &&
+        data.keys().hasOnly(['productId', 'sku', 'createdAt']) &&
+        data.productId == productId &&
+        isSafeString(data.sku, 1, 40) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminDoc(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'active', 'grantedBy', 'grantedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'active', 'grantedBy', 'grantedAt']) &&
+        data.uid == uid &&
+        isSafeString(data.email, 3, 180) &&
+        isSafeString(data.displayName, 1, 120) &&
+        data.role in ['owner', 'manager', 'staff'] &&
+        data.active is bool &&
+        isSafeString(data.grantedBy, 1, 180) &&
+        data.grantedAt is timestamp;
+    }
+
+    function isValidCategoryDoc(data, categoryId) {
+      return data.keys().hasAll(['id', 'labelHi', 'labelEn', 'shortHi', 'shortEn', 'sortOrder', 'active', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'labelHi', 'labelEn', 'shortHi', 'shortEn', 'sortOrder', 'active', 'updatedAt']) &&
+        data.id == categoryId &&
+        isSafeString(data.labelHi, 1, 100) &&
+        isSafeString(data.labelEn, 1, 100) &&
+        isSafeString(data.shortHi, 1, 60) &&
+        isSafeString(data.shortEn, 1, 60) &&
+        isValidNonNegNumber(data.sortOrder, 1000) &&
+        data.active is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProductDoc(data, productId) {
+      return data.keys().hasAll([
+        'id', 'sku', 'category', 'nameHi', 'nameEn', 'descHi', 'descEn',
+        'containerLabel', 'featured', 'inStock', 'enabled', 'stockQty',
+        'lowStockThreshold', 'dailyStockLimit', 'variants', 'imagePrompt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'sku', 'category', 'nameHi', 'nameEn', 'descHi', 'descEn',
+        'containerLabel', 'featured', 'inStock', 'enabled', 'stockQty',
+        'lowStockThreshold', 'dailyStockLimit', 'variants', 'imagePrompt',
+        'photoUrl', 'updatedAt'
+      ]) &&
+      data.id == productId &&
+      isSafeString(data.sku, 2, 40) &&
+      data.category in ['milk', 'curd', 'paneer', 'ghee', 'sweets'] &&
+      isSafeString(data.nameHi, 1, 120) &&
+      isSafeString(data.nameEn, 1, 120) &&
+      isSafeString(data.descHi, 1, 500) &&
+      isSafeString(data.descEn, 1, 500) &&
+      isSafeString(data.containerLabel, 1, 100) &&
+      data.featured is bool &&
+      data.inStock is bool &&
+      data.enabled is bool &&
+      isValidNonNegNumber(data.stockQty, 100000) &&
+      isValidNonNegNumber(data.lowStockThreshold, 100000) &&
+      isValidNonNegNumber(data.dailyStockLimit, 100000) &&
+      data.variants is list && data.variants.size() >= 1 && data.variants.size() <= 10 &&
+      isSafeString(data.imagePrompt, 1, 1200) &&
+      (!('photoUrl' in data) || data.photoUrl == '' || isSafeImageUrl(data.photoUrl)) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidOrderDoc(data, orderId) {
+      return data.keys().hasAll([
+        'id', 'orderNumber', 'idempotencyKey', 'userId', 'customerName', 'customerPhone',
+        'deliveryAddress', 'deliveryArea', 'deliveryDate', 'deliverySlotId', 'items',
+        'subtotal', 'discountAmount', 'deliveryCharge', 'total', 'paymentMethod',
+        'paymentStatus', 'status', 'statusHistory', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'orderNumber', 'idempotencyKey', 'userId', 'customerName', 'customerPhone',
+        'customerEmail', 'deliveryAddress', 'deliveryArea', 'deliveryDate', 'deliverySlotId',
+        'deliverySlotLabel', 'note', 'items', 'subtotal', 'discountAmount', 'couponCode',
+        'deliveryCharge', 'total', 'paymentMethod', 'paymentStatus', 'paymentRef',
+        'status', 'assignedDeliveryName', 'assignedDeliveryPhone', 'statusHistory',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.id == orderId &&
+      isSafeString(data.orderNumber, 4, 40) &&
+      isSafeString(data.idempotencyKey, 8, 80) &&
+      isSafeString(data.userId, 1, 128) &&
+      isSafeString(data.customerName, 1, 120) &&
+      isSafeString(data.customerPhone, 7, 20) &&
+      isSafeOptionalString(data, 'customerEmail', 180) &&
+      isSafeString(data.deliveryAddress, 5, 350) &&
+      isSafeString(data.deliveryArea, 2, 100) &&
+      isSafeString(data.deliveryDate, 8, 20) &&
+      isSafeString(data.deliverySlotId, 2, 40) &&
+      isSafeOptionalString(data, 'deliverySlotLabel', 100) &&
+      isSafeOptionalString(data, 'note', 400) &&
+      data.items is list && data.items.size() >= 1 && data.items.size() <= 30 &&
+      isValidNonNegNumber(data.subtotal, 500000) &&
+      isValidNonNegNumber(data.discountAmount, 500000) &&
+      data.discountAmount <= data.subtotal &&
+      isSafeOptionalString(data, 'couponCode', 40) &&
+      isValidNonNegNumber(data.deliveryCharge, 5000) &&
+      isValidNonNegNumber(data.total, 500000) &&
+      data.total <= data.subtotal + data.deliveryCharge &&
+      data.paymentMethod in ['cod', 'upi_record'] &&
+      data.paymentStatus in ['pending', 'recorded', 'verified'] &&
+      isSafeOptionalString(data, 'paymentRef', 100) &&
+      data.status in ['new', 'confirmed', 'preparing', 'out_for_delivery', 'delivered', 'cancelled'] &&
+      isSafeOptionalString(data, 'assignedDeliveryName', 100) &&
+      isSafeOptionalString(data, 'assignedDeliveryPhone', 20) &&
+      data.statusHistory is list && data.statusHistory.size() >= 1 && data.statusHistory.size() <= 20 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidCustomerDoc(data, customerId) {
+      return data.keys().hasAll(['uid', 'name', 'phone', 'totalOrders', 'totalSpent', 'deletionRequested', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'name', 'phone', 'email', 'defaultAddress', 'defaultArea', 'totalOrders', 'totalSpent', 'deletionRequested', 'createdAt', 'updatedAt']) &&
+        data.uid == customerId &&
+        isSafeString(data.name, 1, 120) &&
+        isSafeString(data.phone, 0, 20) &&
+        isSafeOptionalString(data, 'email', 180) &&
+        isSafeOptionalString(data, 'defaultAddress', 350) &&
+        isSafeOptionalString(data, 'defaultArea', 100) &&
+        isValidNonNegNumber(data.totalOrders, 100000) &&
+        isValidNonNegNumber(data.totalSpent, 10000000) &&
+        data.deletionRequested is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInventoryDoc(data, productId) {
+      return data.keys().hasAll(['productId', 'sku', 'nameEn', 'currentStock', 'dailyLimit', 'lowStockThreshold', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['productId', 'sku', 'nameEn', 'currentStock', 'dailyLimit', 'lowStockThreshold', 'lastReason', 'updatedBy', 'updatedAt']) &&
+        data.productId == productId &&
+        isSafeString(data.sku, 1, 40) &&
+        isSafeString(data.nameEn, 1, 120) &&
+        isValidNonNegNumber(data.currentStock, 100000) &&
+        isValidNonNegNumber(data.dailyLimit, 100000) &&
+        isValidNonNegNumber(data.lowStockThreshold, 100000) &&
+        isSafeOptionalString(data, 'lastReason', 200) &&
+        isSafeString(data.updatedBy, 1, 180) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentDoc(data, paymentId) {
+      return data.keys().hasAll(['id', 'orderId', 'orderNumber', 'userId', 'method', 'amount', 'status', 'recordedBy', 'recordedAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'orderId', 'orderNumber', 'userId', 'method', 'amount', 'referenceNote', 'status', 'recordedBy', 'recordedAt', 'updatedAt']) &&
+        data.id == paymentId &&
+        isValidId(data.orderId) &&
+        isSafeString(data.orderNumber, 4, 40) &&
+        isSafeString(data.userId, 1, 128) &&
+        data.method in ['cod', 'upi_record'] &&
+        isValidNonNegNumber(data.amount, 500000) &&
+        isSafeOptionalString(data, 'referenceNote', 200) &&
+        data.status in ['pending', 'recorded', 'verified', 'refunded'] &&
+        isSafeString(data.recordedBy, 1, 180) &&
+        data.recordedAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDeliverySlotDoc(data, slotId) {
+      return data.keys().hasAll(['id', 'labelHi', 'labelEn', 'windowText', 'areas', 'charge', 'freeAbove', 'capacity', 'active', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'labelHi', 'labelEn', 'windowText', 'areas', 'charge', 'freeAbove', 'capacity', 'active', 'updatedAt']) &&
+        data.id == slotId &&
+        isSafeString(data.labelHi, 1, 100) &&
+        isSafeString(data.labelEn, 1, 100) &&
+        isSafeString(data.windowText, 1, 80) &&
+        data.areas is list && data.areas.size() <= 25 &&
+        isValidNonNegNumber(data.charge, 5000) &&
+        isValidNonNegNumber(data.freeAbove, 50000) &&
+        isValidNonNegNumber(data.capacity, 5000) &&
+        data.active is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStoreSettingsDoc(data) {
+      return data.keys().hasAll([
+        'storeNameHi', 'storeNameEn', 'phonePrimary', 'phoneSecondary', 'whatsappPrimary',
+        'defaultDeliveryCharge', 'freeDeliveryAbove', 'coupons', 'onlinePaymentsEnabled', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'storeNameHi', 'storeNameEn', 'phonePrimary', 'phoneSecondary', 'whatsappPrimary',
+        'addressHi', 'addressEn', 'upiId', 'defaultDeliveryCharge', 'freeDeliveryAbove',
+        'coupons', 'onlinePaymentsEnabled', 'updatedAt'
+      ]) &&
+      isSafeString(data.storeNameHi, 1, 120) &&
+      isSafeString(data.storeNameEn, 1, 120) &&
+      isSafeString(data.phonePrimary, 7, 20) &&
+      isSafeString(data.phoneSecondary, 0, 20) &&
+      isSafeString(data.whatsappPrimary, 7, 20) &&
+      isSafeOptionalString(data, 'addressHi', 250) &&
+      isSafeOptionalString(data, 'addressEn', 250) &&
+      isSafeOptionalString(data, 'upiId', 100) &&
+      isValidNonNegNumber(data.defaultDeliveryCharge, 5000) &&
+      isValidNonNegNumber(data.freeDeliveryAbove, 50000) &&
+      data.coupons is list && data.coupons.size() <= 15 &&
+      data.onlinePaymentsEnabled == false &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSecuritySettingsDoc(data) {
+      return data.keys().hasAll(['pinEnabled', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['pinEnabled', 'pinHash', 'pinSalt', 'updatedBy', 'updatedAt']) &&
+        data.pinEnabled is bool &&
+        isSafeOptionalString(data, 'pinHash', 128) &&
+        isSafeOptionalString(data, 'pinSalt', 64) &&
+        isSafeString(data.updatedBy, 1, 180) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidActivityLogDoc(data, logId) {
+      return data.keys().hasAll(['id', 'actorUid', 'actorEmail', 'action', 'entityType', 'entityId', 'summary', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'actorUid', 'actorEmail', 'action', 'entityType', 'entityId', 'summary', 'createdAt']) &&
+        data.id == logId &&
+        data.actorUid == request.auth.uid &&
+        isSafeString(data.actorEmail, 3, 180) &&
+        isSafeString(data.action, 2, 80) &&
+        isSafeString(data.entityType, 2, 60) &&
+        isSafeString(data.entityId, 1, 128) &&
+        isSafeString(data.summary, 1, 400) &&
+        data.createdAt == request.time;
+    }
+
+    function isValidDeletionRequestDoc(data, requestId) {
+      return data.keys().hasAll(['id', 'userId', 'email', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'userId', 'email', 'reason', 'status', 'createdAt', 'updatedAt']) &&
+        data.id == requestId &&
+        isSafeString(data.userId, 1, 128) &&
+        isSafeString(data.email, 3, 180) &&
+        isSafeOptionalString(data, 'reason', 400) &&
+        data.status in ['pending', 'reviewed', 'completed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Connection health check (public non-sensitive read-only sentinel)
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    // Users & Private Subcollections
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin() && isBoundedList();
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        isValidUserDoc(request.resource.data, userId) &&
+        request.resource.data.role == 'customer' &&
+        (!('deletionRequested' in request.resource.data) || request.resource.data.deletionRequested == false) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isValidId(userId) && (
+        (isOwner(userId) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'phone', 'emailVerified', 'deletionRequested', 'updatedAt']) &&
+          isValidUserDoc(request.resource.data, userId) &&
+          request.resource.data.role == resource.data.role &&
+          request.resource.data.uid == resource.data.uid &&
+          request.resource.data.createdAt == resource.data.createdAt &&
+          request.resource.data.updatedAt == request.time) ||
+        (isAdmin() &&
+          isValidUserDoc(request.resource.data, userId) &&
+          request.resource.data.uid == resource.data.uid &&
+          request.resource.data.createdAt == resource.data.createdAt &&
+          request.resource.data.updatedAt == request.time)
+      );
+      allow delete: if false;
+
+      match /addresses/{addressId} {
+        allow get: if isOwner(userId) || isAdmin();
+        allow list: if (isOwner(userId) || isAdmin()) && isBoundedList();
+        allow create: if isValidId(addressId) && isOwner(userId) &&
+          isValidAddressDoc(request.resource.data) &&
+          request.resource.data.id == addressId &&
+          request.resource.data.createdAt == request.time;
+        allow update: if isValidId(addressId) && isOwner(userId) &&
+          isValidAddressDoc(request.resource.data) &&
+          request.resource.data.id == resource.data.id &&
+          request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(userId);
+      }
+
+      match /favorites/{productId} {
+        allow get: if isOwner(userId) || isAdmin();
+        allow list: if (isOwner(userId) || isAdmin()) && isBoundedList();
+        allow create: if isValidId(productId) && isOwner(userId) &&
+          isValidFavoriteDoc(request.resource.data, productId) &&
+          request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // Admin Role Registry (No public registration or self-escalation)
+    match /admins/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin() && isBoundedList();
+      allow create: if isValidId(uid) && isAdmin() &&
+        isValidAdminDoc(request.resource.data, uid) &&
+        request.resource.data.grantedAt == request.time;
+      allow update: if isValidId(uid) && isBootstrapAdmin() &&
+        isValidAdminDoc(request.resource.data, uid) &&
+        request.resource.data.uid == resource.data.uid;
+      allow delete: if isBootstrapAdmin() && uid != request.auth.uid;
+    }
+
+    // Public Storefront Catalog Collections (Admin write only)
+    match /categories/{categoryId} {
+      allow get: if true;
+      allow list: if isBoundedList();
+      allow create, update: if isValidId(categoryId) && isAdmin() &&
+        isValidCategoryDoc(request.resource.data, categoryId) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow get: if true;
+      allow list: if isBoundedList();
+      allow create, update: if isValidId(productId) && isAdmin() &&
+        isValidProductDoc(request.resource.data, productId) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    match /deliverySlots/{slotId} {
+      allow get: if true;
+      allow list: if isBoundedList();
+      allow create, update: if isValidId(slotId) && isAdmin() &&
+        isValidDeliverySlotDoc(request.resource.data, slotId) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Settings: `store` is public non-sensitive read; `security` is admin-only
+    match /settings/{settingId} {
+      allow get: if settingId == 'store' || (settingId == 'security' && isAdmin());
+      allow list: if isAdmin() && isBoundedList();
+      allow create, update: if isAdmin() && (
+        (settingId == 'store' && isValidStoreSettingsDoc(request.resource.data) && request.resource.data.updatedAt == request.time) ||
+        (settingId == 'security' && isValidSecuritySettingsDoc(request.resource.data) && request.resource.data.updatedAt == request.time)
+      );
+      allow delete: if false;
+    }
+
+    // Orders (Authenticated owner create with strict initial status & idempotency ID)
+    match /orders/{orderId} {
+      allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow list: if isBoundedList() && (
+        isAdmin() ||
+        (isSignedIn() && resource.data.userId == request.auth.uid)
+      );
+      allow create: if isValidId(orderId) && isSignedIn() &&
+        isValidOrderDoc(request.resource.data, orderId) &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'new' &&
+        request.resource.data.paymentStatus == 'pending' &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isValidId(orderId) && (
+        (isAdmin() &&
+          isValidOrderDoc(request.resource.data, orderId) &&
+          request.resource.data.userId == resource.data.userId &&
+          request.resource.data.orderNumber == resource.data.orderNumber &&
+          request.resource.data.idempotencyKey == resource.data.idempotencyKey &&
+          request.resource.data.createdAt == resource.data.createdAt &&
+          request.resource.data.updatedAt == request.time) ||
+        (isSignedIn() &&
+          resource.data.userId == request.auth.uid &&
+          resource.data.status == 'new' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusHistory', 'updatedAt']) &&
+          request.resource.data.status == 'cancelled' &&
+          request.resource.data.statusHistory is list &&
+          request.resource.data.statusHistory.size() <= 20 &&
+          request.resource.data.updatedAt == request.time)
+      );
+      allow delete: if false;
+    }
+
+    // Customers CRM
+    match /customers/{customerId} {
+      allow get: if isOwner(customerId) || isAdmin();
+      allow list: if isAdmin() && isBoundedList();
+      allow create: if isValidId(customerId) &&
+        isValidCustomerDoc(request.resource.data, customerId) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(customerId) &&
+            request.resource.data.totalOrders == 0 &&
+            request.resource.data.totalSpent == 0 &&
+            request.resource.data.deletionRequested == false
+          )
+        );
+      allow update: if isValidId(customerId) && (
+        (isAdmin() &&
+          isValidCustomerDoc(request.resource.data, customerId) &&
+          request.resource.data.uid == resource.data.uid &&
+          request.resource.data.createdAt == resource.data.createdAt &&
+          request.resource.data.updatedAt == request.time) ||
+        (isOwner(customerId) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone', 'defaultAddress', 'defaultArea', 'deletionRequested', 'updatedAt']) &&
+          isValidCustomerDoc(request.resource.data, customerId) &&
+          request.resource.data.uid == resource.data.uid &&
+          request.resource.data.totalOrders == resource.data.totalOrders &&
+          request.resource.data.totalSpent == resource.data.totalSpent &&
+          request.resource.data.createdAt == resource.data.createdAt &&
+          request.resource.data.updatedAt == request.time)
+      );
+      allow delete: if false;
+    }
+
+    // Inventory Ledger (Admin only)
+    match /inventory/{productId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin() && isBoundedList();
+      allow create, update: if isValidId(productId) && isAdmin() &&
+        isValidInventoryDoc(request.resource.data, productId) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Payments (Manual COD / UPI record only — no online gateway)
+    match /payments/{paymentId} {
+      allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow list: if isBoundedList() && (
+        isAdmin() ||
+        (isSignedIn() && resource.data.userId == request.auth.uid)
+      );
+      allow create: if isValidId(paymentId) && isAdmin() &&
+        isValidPaymentDoc(request.resource.data, paymentId) &&
+        request.resource.data.recordedAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isValidId(paymentId) && isAdmin() &&
+        isValidPaymentDoc(request.resource.data, paymentId) &&
+        request.resource.data.orderId == resource.data.orderId &&
+        request.resource.data.userId == resource.data.userId &&
+        request.resource.data.recordedAt == resource.data.recordedAt &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Immutable Admin Activity Logs
+    match /activityLogs/{logId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin() && isBoundedList();
+      allow create: if isValidId(logId) && isAdmin() &&
+        isValidActivityLogDoc(request.resource.data, logId);
+      allow update, delete: if false;
+    }
+
+    // Customer Account Deletion Requests
+    match /deletionRequests/{requestId} {
+      allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow list: if isBoundedList() && (
+        isAdmin() ||
+        (isSignedIn() && resource.data.userId == request.auth.uid)
+      );
+      allow create: if isValidId(requestId) && isSignedIn() &&
+        isValidDeletionRequestDoc(request.resource.data, requestId) &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isValidId(requestId) && isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        request.resource.data.status in ['pending', 'reviewed', 'completed'] &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+  }
+}

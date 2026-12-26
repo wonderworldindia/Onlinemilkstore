@@ -1,6 +1,6 @@
 export type Lang = 'hi' | 'en';
 export type ThemeMode = 'blue-purple' | 'royal-blue' | 'light' | 'dark';
-export type DairyTab = 'catalog' | 'admin' | 'prompts' | 'print';
+export type DairyTab = 'catalog' | 'orders' | 'account' | 'admin' | 'prompts' | 'print';
 export type DairyCategoryId = 'milk' | 'curd' | 'paneer' | 'ghee' | 'sweets';
 export type DeliverySlotId = 'morning' | 'evening';
 
@@ -23,6 +23,10 @@ export interface DairyProduct {
   containerLabel: string;
   featured: boolean;
   inStock: boolean;
+  enabled?: boolean;
+  stockQty?: number;
+  lowStockThreshold?: number;
+  dailyStockLimit?: number;
   variants: ProductVariant[];
   imagePrompt: string;
   photoUrl?: string;

@@ -2,27 +2,44 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowUpDown,
   Globe,
+  Heart,
   Image as ImageIcon,
   Mail,
   MessageCircle,
+  Package,
   Palette,
   Phone,
   Plus,
-  Printer,
   Search,
   Settings,
   ShoppingBag,
   Square,
   Store,
+  User,
   Volume2,
   X,
 } from 'lucide-react';
+import { AdminErpView } from './components/AdminErpView';
 import { AssetManagerModal } from './components/AssetManagerModal';
-import { DairyAdminView } from './components/DairyAdminView';
+import { CustomerPortalView } from './components/CustomerPortalView';
 import { DairyCartDrawer } from './components/DairyCartDrawer';
 import { PrintCatalogView } from './components/PrintCatalogView';
+import { ProductDetailModal } from './components/ProductDetailModal';
 import { PromptsPackView } from './components/PromptsPackView';
+import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
+import { useAuth } from './context/AuthContext';
 import { BRAND_INFO, createInitialDairyState, DAIRY_CATEGORIES } from './data/dairyCatalog';
+import { useOnlineStatus } from './hooks/usePWAInstall';
+import {
+  createCloudOrder,
+  subscribeDeliverySlots,
+  subscribePublicProducts,
+  subscribeStoreSettings,
+  subscribeUserAddresses,
+  subscribeUserFavorites,
+  subscribeUserOrders,
+  toggleUserFavorite,
+} from './services/firestoreErp';
 import {
   DairyCartItem,
   DairyCategoryId,
@@ -34,6 +51,14 @@ import {
   ToastItem,
 } from './types/dairy';
 import {
+  CloudOrder,
+  DeliverySlotConfig,
+  FavoriteRecord,
+  OfflinePendingOrder,
+  SavedAddress,
+  StoreSettingsConfig,
+} from './types/erp';
+import {
   buildDairyItemShareUrl,
   calculateDairyCart,
   DairySortKey,
@@ -43,19 +68,24 @@ import {
   getCategoryCounts,
 } from './utils/dairyHub';
 import { speakNarration, stopNarration } from './utils/dairySpeech';
+import { DEFAULT_DELIVERY_SLOTS, DEFAULT_STORE_SETTINGS } from './utils/erp';
 
 const STATE_KEY = 'apna_kirana_dairy_hub_v6';
 const CART_KEY = 'apna_kirana_dairy_cart_v6';
 const PREFS_KEY = 'apna_kirana_dairy_prefs_v6';
+const QUEUE_KEY = 'kdb_offline_order_queue_v2';
 
 const THEMES: { id: ThemeMode; hi: string; en: string; swatch: string }[] = [
-  { id: 'blue-purple', hi: 'ब्लू-पर्पल', en: 'Blue-Purple', swatch: '#3B2B98' },
-  { id: 'royal-blue', hi: 'रॉयल ब्लू', en: 'Royal Blue', swatch: '#0E3473' },
+  { id: 'royal-blue', hi: 'रॉयल ब्लू', en: 'Blue & White', swatch: '#0E3473' },
+  { id: 'blue-purple', hi: 'ब्लू-पर्पल', en: 'Royal Indigo', swatch: '#3B2B98' },
   { id: 'light', hi: 'लाइट', en: 'Light', swatch: '#FAF9F6' },
   { id: 'dark', hi: 'डार्क', en: 'Dark', swatch: '#0B1020' },
 ];
 
 export default function App() {
+  const { user } = useAuth();
+  const isOnline = useOnlineStatus();
+
   const [lang, setLang] = useState<Lang>(() => {
     try {
       const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
@@ -68,9 +98,9 @@ export default function App() {
     try {
       const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
       if (['blue-purple', 'royal-blue', 'light', 'dark'].includes(p.theme)) return p.theme as ThemeMode;
-      return 'blue-purple';
+      return 'royal-blue';
     } catch {
-      return 'blue-purple';
+      return 'royal-blue';
     }
   });
   const [speechRate, setSpeechRate] = useState<number>(() => {
@@ -111,6 +141,30 @@ export default function App() {
     return [];
   });
 
+  const [offlineQueue, setOfflineQueue] = useState<OfflinePendingOrder[]>(() => {
+    try {
+      const raw = localStorage.getItem(QUEUE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore
+    }
+    return [];
+  });
+
+  // Cloud-synced ERP state
+  const [deliverySlots, setDeliverySlots] = useState<DeliverySlotConfig[]>(
+    DEFAULT_DELIVERY_SLOTS as DeliverySlotConfig[]
+  );
+  const [storeSettings, setStoreSettings] = useState<
+    StoreSettingsConfig | Omit<StoreSettingsConfig, 'updatedAt'>
+  >(DEFAULT_STORE_SETTINGS);
+  const [userOrders, setUserOrders] = useState<CloudOrder[]>([]);
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [favorites, setFavorites] = useState<FavoriteRecord[]>([]);
+
   const [tab, setTab] = useState<DairyTab>('catalog');
   const [category, setCategory] = useState<'all' | DairyCategoryId>('all');
   const [search, setSearch] = useState('');
@@ -119,9 +173,19 @@ export default function App() {
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [assetProductId, setAssetProductId] = useState<string | null>(null);
+  const [detailProductId, setDetailProductId] = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const toastTimers = useRef<number[]>([]);
+
+  const notify = useCallback((text: string, tone: ToastItem['tone'] = 'info') => {
+    const id = `t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setToasts((prev) => [...prev.slice(-2), { id, text, tone }]);
+    const timer = window.setTimeout(() => {
+      setToasts((prev) => prev.filter((x) => x.id !== id));
+    }, 3200);
+    toastTimers.current.push(timer);
+  }, []);
 
   // Apply theme & lang to <html>
   useEffect(() => {
@@ -137,12 +201,12 @@ export default function App() {
     }
   }, [lang, theme, speechRate]);
 
-  // Persist catalog & cart in localStorage
+  // Persist local catalog cache, cart & offline order queue
   useEffect(() => {
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify(state));
     } catch {
-      // Ignore quota errors (e.g. if user uploads very large photos)
+      // Ignore quota errors
     }
   }, [state]);
 
@@ -153,6 +217,91 @@ export default function App() {
       // Ignore
     }
   }, [cart]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(offlineQueue));
+    } catch {
+      // Ignore
+    }
+  }, [offlineQueue]);
+
+  // Live Firestore public subscriptions (falls back silently to bundled 30 items if empty/offline)
+  useEffect(() => {
+    const unsubProducts = subscribePublicProducts((cloudProds) => {
+      if (cloudProds.length > 0) {
+        setState((prev) => ({
+          ...prev,
+          products: cloudProds,
+          lastUpdated: new Date().toISOString(),
+        }));
+      }
+    });
+    const unsubSlots = subscribeDeliverySlots((slots) => {
+      if (slots.length > 0) setDeliverySlots(slots);
+    });
+    const unsubSettings = subscribeStoreSettings((s) => {
+      setStoreSettings(s);
+    });
+    return () => {
+      unsubProducts();
+      unsubSlots();
+      unsubSettings();
+    };
+  }, []);
+
+  // Signed-in user subscriptions (orders, saved addresses, favorites)
+  useEffect(() => {
+    if (!user) {
+      setUserOrders([]);
+      setSavedAddresses([]);
+      setFavorites([]);
+      return;
+    }
+    const unsubOrders = subscribeUserOrders(user.uid, setUserOrders);
+    const unsubAddr = subscribeUserAddresses(user.uid, setSavedAddresses);
+    const unsubFav = subscribeUserFavorites(user.uid, setFavorites);
+    return () => {
+      unsubOrders();
+      unsubAddr();
+      unsubFav();
+    };
+  }, [user]);
+
+  // Reconnection sync for queued offline orders
+  useEffect(() => {
+    if (!isOnline || !user || offlineQueue.length === 0) return;
+    let active = true;
+    (async () => {
+      const remaining: OfflinePendingOrder[] = [];
+      let synced = 0;
+      for (const item of offlineQueue) {
+        if (item.payload.userId !== user.uid) {
+          remaining.push(item);
+          continue;
+        }
+        try {
+          await createCloudOrder(item.payload);
+          synced += 1;
+        } catch {
+          remaining.push(item);
+        }
+      }
+      if (!active) return;
+      if (synced > 0) {
+        setOfflineQueue(remaining);
+        notify(
+          lang === 'hi'
+            ? `${synced} ऑफ़लाइन ऑर्डर क्लाउड में सिंक हो गए!`
+            : `Synced ${synced} queued offline order(s) to cloud.`,
+          'success'
+        );
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [isOnline, user, offlineQueue, lang, notify]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -166,28 +315,33 @@ export default function App() {
     };
   }, []);
 
-  const notify = useCallback((text: string, tone: ToastItem['tone'] = 'info') => {
-    const id = `t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    setToasts((prev) => [...prev.slice(-2), { id, text, tone }]);
-    const timer = window.setTimeout(() => {
-      setToasts((prev) => prev.filter((x) => x.id !== id));
-    }, 3000);
-    toastTimers.current.push(timer);
-  }, []);
-
-  const catCounts = useMemo(() => getCategoryCounts(state.products), [state.products]);
+  const enabledProducts = useMemo(
+    () => state.products.filter((p) => p.enabled !== false),
+    [state.products]
+  );
+  const catCounts = useMemo(() => getCategoryCounts(enabledProducts), [enabledProducts]);
   const visibleProducts = useMemo(
-    () => filterAndSortProducts(state.products, category, search, sortBy, lang),
-    [state.products, category, search, sortBy, lang]
+    () => filterAndSortProducts(enabledProducts, category, search, sortBy, lang),
+    [enabledProducts, category, search, sortBy, lang]
   );
   const { itemCount: cartCount } = useMemo(
     () => calculateDairyCart(cart, state.products),
     [cart, state.products]
   );
 
+  const favSet = useMemo(
+    () => new Set(favorites.map((f) => f.productId)),
+    [favorites]
+  );
+
   const activeAssetProduct = useMemo(
     () => state.products.find((p) => p.id === assetProductId) ?? null,
     [state.products, assetProductId]
+  );
+
+  const activeDetailProduct = useMemo(
+    () => state.products.find((p) => p.id === detailProductId) ?? null,
+    [state.products, detailProductId]
   );
 
   const handleSpeak = (text: string) => {
@@ -227,6 +381,48 @@ export default function App() {
         : `Added ${product.nameEn} (${variant.labelEn}) to cart`,
       'success'
     );
+  };
+
+  const handleToggleFavorite = async (product: DairyProduct) => {
+    if (!user) {
+      notify(
+        lang === 'hi'
+          ? 'पसंदीदा सूची सेव करने के लिए साइन-इन करें।'
+          : 'Please sign in under Account to save favorites.',
+        'info'
+      );
+      setTab('account');
+      return;
+    }
+    const isFav = favSet.has(product.id);
+    try {
+      await toggleUserFavorite(user.uid, product.id, product.sku, isFav);
+      notify(
+        isFav
+          ? lang === 'hi' ? 'पसंदीदा से हटाया गया' : 'Removed from favorites'
+          : lang === 'hi' ? 'पसंदीदा में जोड़ा गया' : 'Added to favorites',
+        'success'
+      );
+    } catch (err) {
+      notify(String(err instanceof Error ? err.message : err), 'error');
+    }
+  };
+
+  const handleRepeatOrder = (order: CloudOrder) => {
+    const nextItems: DairyCartItem[] = [];
+    for (const it of order.items) {
+      const prod = state.products.find((p) => p.id === it.productId || p.sku === it.sku);
+      if (prod && prod.inStock) {
+        nextItems.push({ productId: prod.id, variantId: it.variantId || prod.variants[0].id, qty: it.qty });
+      }
+    }
+    if (nextItems.length === 0) {
+      notify(lang === 'hi' ? 'इस ऑर्डर के उत्पाद अभी उपलब्ध नहीं हैं।' : 'Items in this order are currently unavailable.', 'warn');
+      return;
+    }
+    setCart(nextItems);
+    setCartOpen(true);
+    notify(lang === 'hi' ? 'आइटम कार्ट में जोड़ दिए गए हैं' : 'Order items added to your cart', 'success');
   };
 
   const handleUpdateCartQty = (productId: string, variantId: string, delta: number) => {
@@ -301,29 +497,29 @@ export default function App() {
   };
 
   const navItems: { id: DairyTab; hi: string; en: string }[] = [
-    { id: 'catalog', hi: 'कैटलॉग (30)', en: 'Catalog' },
-    { id: 'prompts', hi: 'HD प्रॉम्प्ट्स', en: 'Image Prompts' },
-    { id: 'print', hi: 'PDF प्रिंट', en: 'Catalog PDF' },
-    { id: 'admin', hi: 'एडमिन व रेट्स', en: 'Admin' },
+    { id: 'catalog', hi: 'कैटलॉग', en: 'Catalog' },
+    { id: 'orders', hi: 'ऑर्डर', en: 'Orders' },
+    { id: 'account', hi: 'खाता', en: 'Account' },
+    { id: 'prompts', hi: 'प्रॉम्प्ट्स', en: 'Prompts' },
+    { id: 'print', hi: 'PDF', en: 'PDF' },
+    { id: 'admin', hi: 'एडमिन', en: 'Admin' },
   ];
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--ak-bg)] text-[var(--ak-ink)]">
       {/* Strict 3-Zone Top Bar */}
       <header className="sticky top-0 z-40 h-[56px] ak-glass border-b border-[var(--ak-border)] no-print">
-        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-line Brand Wordmark */}
+        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-6">
           <button
             type="button"
             onClick={() => setTab('catalog')}
-            className="font-display text-lg font-bold tracking-tight text-[var(--ak-ink)] whitespace-nowrap shrink-0 cursor-pointer"
+            className="font-display text-base sm:text-lg font-bold tracking-tight text-[var(--ak-ink)] whitespace-nowrap shrink-0 cursor-pointer"
           >
             {BRAND_INFO.brandName}
           </button>
 
-          {/* Zone 2: Concise single-line desktop nav links */}
           <nav
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--ak-ink-muted)]"
+            className="hidden md:flex items-center gap-5 text-sm font-medium text-[var(--ak-ink-muted)]"
             aria-label="Primary navigation"
           >
             {navItems.map((item) => {
@@ -345,7 +541,6 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: Single Primary Action */}
           <div className="flex items-center shrink-0">
             <button
               type="button"
@@ -361,7 +556,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* Non-sticky Workspace Utility Bar: Language, Speech Speed, Standalone Export & 4-Theme Switcher */}
+      {/* Non-sticky Workspace Utility Bar */}
       <div className="border-b border-[var(--ak-border)] bg-[var(--ak-bg-subtle)] no-print">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-2">
@@ -374,7 +569,6 @@ export default function App() {
               {lang === 'hi' ? 'हिन्दी / EN' : 'English / हि'}
             </button>
 
-            {/* Speech Speed Control (Zero Autoplay) */}
             <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--ak-border)] bg-[var(--ak-surface)] px-2.5 py-1">
               <Volume2 className="w-3.5 h-3.5 text-[var(--ak-brand)] shrink-0" />
               <label htmlFor="speech-rate" className="text-[11px] font-medium text-[var(--ak-ink-muted)] whitespace-nowrap">
@@ -406,16 +600,17 @@ export default function App() {
               )}
             </div>
 
+            <PWAInstallButton lang={lang} />
+
             <a
               href={`${import.meta.env.BASE_URL}apna-kirana-standalone.html`}
               download="index.html"
               className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[var(--ak-gold)] bg-[var(--ak-gold-soft)] text-[var(--ak-gold-ink)] px-2.5 py-1.5 font-semibold whitespace-nowrap shrink-0"
             >
-              {lang === 'hi' ? 'GitHub HTML डाउनलोड' : 'Download Standalone HTML'}
+              {lang === 'hi' ? 'ऑफ़लाइन HTML' : 'Offline HTML'}
             </a>
           </div>
 
-          {/* 4-Theme Switcher */}
           <div className="flex items-center gap-1.5" role="group" aria-label="Theme switcher">
             <Palette className="w-3.5 h-3.5 text-[var(--ak-ink-soft)] hidden sm:block" />
             {THEMES.map((t) => {
@@ -450,7 +645,6 @@ export default function App() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-24 md:pb-12">
         {tab === 'catalog' && (
           <div className="space-y-8">
-            {/* Hero Section */}
             <section className="ak-hero-surface rounded-2xl overflow-hidden text-white shadow-lg no-print">
               <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
                 <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-5">
@@ -459,14 +653,12 @@ export default function App() {
                       {BRAND_INFO.poweredBy} · {lang === 'hi' ? BRAND_INFO.guideHi : BRAND_INFO.guideEn}
                     </p>
                     <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-balance">
-                      {lang === 'hi'
-                        ? BRAND_INFO.hubTitleHi
-                        : BRAND_INFO.hubTitleEn}
+                      {lang === 'hi' ? BRAND_INFO.hubTitleHi : BRAND_INFO.hubTitleEn}
                     </h1>
                     <p className="text-sm sm:text-base text-slate-200 max-w-2xl leading-relaxed">
                       {lang === 'hi'
-                        ? '5 श्रेणियों में 30 शुद्ध डेयरी उत्पाद — लाइव पैक-साइज रेट, हिन्दी/English वॉइस जानकारी, HD एसेट प्रॉम्प्ट मैनेजर और सीधा WhatsApp ऑर्डर।'
-                        : '30 fresh dairy products across 5 categories with live pack-size variant pricing, bilingual touch-to-speak narration, HD asset prompt manager, and direct WhatsApp ordering.'}
+                        ? '5 श्रेणियों में 30 शुद्ध डेयरी उत्पाद — लाइव पैक-साइज रेट, कूपन छूट, क्लाउड ऑर्डर ट्रैकिंग, HD प्रॉम्प्ट स्टूडियो और सीधा WhatsApp ऑर्डर।'
+                        : '30 fresh dairy products across 5 categories with live pack-size pricing, coupons, tracked orders, HD asset manager, and direct WhatsApp ordering.'}
                     </p>
                   </div>
 
@@ -496,8 +688,8 @@ export default function App() {
                       onClick={() =>
                         handleSpeak(
                           lang === 'hi'
-                            ? `${BRAND_INFO.hubTitleHi} में आपका स्वागत है। ${BRAND_INFO.poweredBy}, ${BRAND_INFO.guideHi}। यहाँ 5 श्रेणियों में 30 ताज़ा डेयरी उत्पाद उपलब्ध हैं।`
-                            : `Welcome to ${BRAND_INFO.hubTitleEn}, ${BRAND_INFO.poweredBy}, ${BRAND_INFO.guideEn}. Browse 30 fresh dairy items across 5 categories and order directly on WhatsApp.`
+                            ? `${BRAND_INFO.hubTitleHi} में आपका स्वागत है। यहाँ 5 श्रेणियों में 30 ताज़ा डेयरी उत्पाद उपलब्ध हैं।`
+                            : `Welcome to ${BRAND_INFO.hubTitleEn}. Browse 30 fresh dairy items across 5 categories and order directly online or on WhatsApp.`
                         )
                       }
                       className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/20 transition whitespace-nowrap shrink-0 cursor-pointer"
@@ -518,7 +710,7 @@ export default function App() {
                       (e.currentTarget as HTMLImageElement).src = state.products[0]?.fallbackSvg || '';
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#14276B]/60 lg:via-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#0A2049]/60 lg:via-transparent" />
                 </div>
               </div>
             </section>
@@ -528,13 +720,13 @@ export default function App() {
               {[
                 {
                   label: lang === 'hi' ? 'कुल उत्पाद' : 'Total Catalog',
-                  value: `${state.products.length}`,
+                  value: `${enabledProducts.length}`,
                   sub: lang === 'hi' ? '5 डेयरी श्रेणियाँ' : '5 dairy categories',
                   onClick: () => document.getElementById('hub-catalog')?.scrollIntoView({ behavior: 'smooth' }),
                 },
                 {
-                  label: lang === 'hi' ? 'प्रीमियम / गोल्ड' : 'Featured Picks',
-                  value: `${state.products.filter((p) => p.featured).length}`,
+                  label: lang === 'hi' ? 'प्रीमियम चयन' : 'Featured Picks',
+                  value: `${enabledProducts.filter((p) => p.featured).length}`,
                   sub: lang === 'hi' ? 'ताज़ा चयनित आइटम' : 'Curated bestsellers',
                   onClick: () => {
                     setCategory('all');
@@ -543,16 +735,16 @@ export default function App() {
                   },
                 },
                 {
-                  label: lang === 'hi' ? 'HD प्रॉम्प्ट पैक' : 'HD Asset Studio',
-                  value: `${state.products.length}`,
-                  sub: lang === 'hi' ? 'बदलें व एक्सपोर्ट करें' : 'Swap & export prompts',
-                  onClick: () => setTab('prompts'),
+                  label: lang === 'hi' ? 'सक्रिय कूपन' : 'Active Offer',
+                  value: 'FRESH20',
+                  sub: lang === 'hi' ? `₹${storeSettings.freeDeliveryAbove}+ पर मुफ़्त डिलीवरी` : `Free delivery ₹${storeSettings.freeDeliveryAbove}+`,
+                  onClick: () => setCartOpen(true),
                 },
                 {
-                  label: lang === 'hi' ? 'रेट लिस्ट व बैकअप' : 'PDF & Admin',
-                  value: 'A4 PDF',
-                  sub: lang === 'hi' ? 'UP/आगरा बाज़ार भाव' : 'UP/Agra market rates',
-                  onClick: () => setTab('admin'),
+                  label: lang === 'hi' ? 'ऑर्डर ट्रैकिंग' : 'Cloud Orders',
+                  value: user ? `${userOrders.length}` : lang === 'hi' ? 'साइन इन' : 'Sign In',
+                  sub: lang === 'hi' ? 'ऑर्डर स्थिति व इनवॉइस' : 'Track status & invoices',
+                  onClick: () => setTab('orders'),
                 },
               ].map((kpi) => (
                 <button
@@ -568,7 +760,7 @@ export default function App() {
               ))}
             </section>
 
-            {/* Search, Sort & 5 Category Filter Tabs */}
+            {/* Search, Sort & Category Filters */}
             <section id="hub-catalog" className="space-y-4">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div className="relative flex-1 max-w-xl">
@@ -672,6 +864,7 @@ export default function App() {
                       product.customImage ||
                       (!imgErrors[product.id] && product.photoUrl) ||
                       product.fallbackSvg;
+                    const isFav = favSet.has(product.id);
                     const speakText =
                       lang === 'hi'
                         ? `${product.nameHi}. ${product.descHi} पैक साइज ${activeVar.labelHi}, कीमत ${activeVar.price} रुपये।`
@@ -684,7 +877,12 @@ export default function App() {
                           product.featured ? 'ring-1 ring-[var(--ak-gold)]/55' : ''
                         }`}
                       >
-                        <div className="aspect-[4/3] w-full bg-[var(--ak-surface-alt)] overflow-hidden relative">
+                        <button
+                          type="button"
+                          onClick={() => setDetailProductId(product.id)}
+                          aria-label={`View details for ${product.nameEn}`}
+                          className="aspect-[4/3] w-full bg-[var(--ak-surface-alt)] overflow-hidden relative cursor-pointer text-left"
+                        >
                           <img
                             src={imgSrc}
                             alt={lang === 'hi' ? product.nameHi : product.nameEn}
@@ -693,10 +891,9 @@ export default function App() {
                             onError={() => setImgErrors((prev) => ({ ...prev, [product.id]: true }))}
                             className="w-full h-full object-cover"
                           />
-                        </div>
+                        </button>
 
                         <div className="p-4 flex-1 flex flex-col gap-3">
-                          {/* Quiet unboxed metadata line */}
                           <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--ak-ink-soft)]">
                             <span className="font-mono-num">
                               {product.sku}
@@ -706,29 +903,42 @@ export default function App() {
                                 </span>
                               )}
                             </span>
-                            <span
-                              className={
-                                product.inStock
-                                  ? 'text-[var(--ak-ok)] font-semibold'
-                                  : 'text-[var(--ak-bad)] font-semibold'
-                              }
-                            >
-                              {product.inStock
-                                ? lang === 'hi' ? 'उपलब्ध' : 'In Stock'
-                                : lang === 'hi' ? 'समाप्त' : 'Out'}
-                            </span>
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={
+                                  product.inStock
+                                    ? 'text-[var(--ak-ok)] font-semibold'
+                                    : 'text-[var(--ak-bad)] font-semibold'
+                                }
+                              >
+                                {product.inStock
+                                  ? lang === 'hi' ? 'उपलब्ध' : 'In Stock'
+                                  : lang === 'hi' ? 'समाप्त' : 'Out'}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleToggleFavorite(product)}
+                                aria-label={isFav ? `Remove ${product.nameEn} from favorites` : `Save ${product.nameEn} to favorites`}
+                                className={`cursor-pointer ${isFav ? 'text-rose-500' : 'text-[var(--ak-ink-soft)] hover:text-rose-500'}`}
+                              >
+                                <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-current' : ''}`} />
+                              </button>
+                            </div>
                           </div>
 
                           <div className="space-y-1">
-                            <h3 className="text-base font-bold text-[var(--ak-ink)] leading-snug">
+                            <button
+                              type="button"
+                              onClick={() => setDetailProductId(product.id)}
+                              className="text-left text-base font-bold text-[var(--ak-ink)] leading-snug hover:text-[var(--ak-brand)] cursor-pointer"
+                            >
                               {lang === 'hi' ? product.nameHi : product.nameEn}
-                            </h3>
+                            </button>
                             <p className="text-xs text-[var(--ak-ink-muted)] line-clamp-2 leading-relaxed">
                               {lang === 'hi' ? product.descHi : product.descEn}
                             </p>
                           </div>
 
-                          {/* Interactive Variant / Pack-Size Selector */}
                           <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Pack size for ${product.nameEn}`}>
                             {product.variants.map((v) => {
                               const isSelected = v.id === activeVar.id;
@@ -774,11 +984,6 @@ export default function App() {
                                 type="button"
                                 disabled={!product.inStock}
                                 onClick={() => handleAddToCart(product)}
-                                aria-label={
-                                  lang === 'hi'
-                                    ? `${product.nameHi} (${activeVar.labelHi}) कार्ट में जोड़ें`
-                                    : `Add ${product.nameEn} (${activeVar.labelEn}) to cart`
-                                }
                                 className={`ak-btn-primary flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap cursor-pointer ${
                                   !product.inStock ? 'opacity-45 cursor-not-allowed' : ''
                                 }`}
@@ -791,7 +996,6 @@ export default function App() {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={`WhatsApp share ${product.nameEn}`}
-                                title={lang === 'hi' ? 'WhatsApp पर शेयर / ऑर्डर करें' : 'Share or order on WhatsApp'}
                                 className="ak-btn-wa inline-flex items-center justify-center rounded-xl p-2 shrink-0"
                               >
                                 <MessageCircle className="w-4 h-4" />
@@ -800,7 +1004,6 @@ export default function App() {
                                 type="button"
                                 onClick={() => handleSpeak(speakText)}
                                 aria-label={`Speak ${product.nameEn}`}
-                                title={lang === 'hi' ? 'सुनें' : 'Touch to speak'}
                                 className="inline-flex items-center justify-center rounded-xl border border-[var(--ak-border)] bg-[var(--ak-surface-alt)] p-2 text-[var(--ak-ink-muted)] hover:text-[var(--ak-ink)] cursor-pointer shrink-0"
                               >
                                 <Volume2 className="w-4 h-4" />
@@ -809,7 +1012,6 @@ export default function App() {
                                 type="button"
                                 onClick={() => setAssetProductId(product.id)}
                                 aria-label={`HD image manager for ${product.nameEn}`}
-                                title={lang === 'hi' ? 'HD इमेज प्रॉम्प्ट / बदलें' : 'Image Prompt / Swap HD Photo'}
                                 className="inline-flex items-center justify-center rounded-xl border border-[var(--ak-border)] bg-[var(--ak-surface-alt)] p-2 text-[var(--ak-brand-secondary)] hover:border-[var(--ak-gold)] cursor-pointer shrink-0"
                               >
                                 <ImageIcon className="w-4 h-4" />
@@ -824,6 +1026,19 @@ export default function App() {
               )}
             </section>
           </div>
+        )}
+
+        {(tab === 'orders' || tab === 'account') && (
+          <CustomerPortalView
+            lang={lang}
+            initialSubTab={tab === 'account' ? 'profile' : 'orders'}
+            products={state.products}
+            orders={userOrders}
+            addresses={savedAddresses}
+            favorites={favorites}
+            onRepeatOrder={handleRepeatOrder}
+            onNotify={notify}
+          />
         )}
 
         {tab === 'prompts' && (
@@ -844,17 +1059,17 @@ export default function App() {
         )}
 
         {tab === 'admin' && (
-          <DairyAdminView
+          <AdminErpView
             lang={lang}
             state={state}
+            deliverySlots={deliverySlots}
+            storeSettings={storeSettings}
             onUpdateVariantPrice={handleUpdateVariantPrice}
             onToggleStock={handleToggleStock}
             onToggleFeatured={handleToggleFeatured}
-            onAddProduct={handleAddProduct}
-            onDeleteProduct={handleDeleteProduct}
+            onAddProductLocal={handleAddProduct}
+            onDeleteProductLocal={handleDeleteProduct}
             onOpenAssetModal={(p) => setAssetProductId(p.id)}
-            onImportState={(next) => setState(next)}
-            onResetDefaults={() => setState(createInitialDairyState())}
             onOpenPrintView={() => setTab('print')}
             onNotify={notify}
           />
@@ -877,7 +1092,7 @@ export default function App() {
             </div>
             <div className="flex items-center gap-1.5 font-mono-num">
               <Phone className="w-3.5 h-3.5" />
-              <span>+91 {BRAND_INFO.phone}</span>
+              <span>+91 {BRAND_INFO.phone}, {BRAND_INFO.phoneSecondary}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Mail className="w-3.5 h-3.5" />
@@ -899,9 +1114,9 @@ export default function App() {
       >
         {[
           { id: 'catalog', label: lang === 'hi' ? 'कैटलॉग' : 'Catalog', icon: <Store className="w-5 h-5" />, badge: 0, onClick: () => setTab('catalog') },
-          { id: 'prompts', label: lang === 'hi' ? 'प्रॉम्प्ट' : 'Prompts', icon: <ImageIcon className="w-5 h-5" />, badge: 0, onClick: () => setTab('prompts') },
+          { id: 'orders', label: lang === 'hi' ? 'ऑर्डर' : 'Orders', icon: <Package className="w-5 h-5" />, badge: userOrders.length, onClick: () => setTab('orders') },
           { id: 'cart', label: lang === 'hi' ? 'कार्ट' : 'Cart', icon: <ShoppingBag className="w-5 h-5" />, badge: cartCount, onClick: () => setCartOpen(true) },
-          { id: 'print', label: 'PDF', icon: <Printer className="w-5 h-5" />, badge: 0, onClick: () => setTab('print') },
+          { id: 'account', label: lang === 'hi' ? 'खाता' : 'Account', icon: <User className="w-5 h-5" />, badge: 0, onClick: () => setTab('account') },
           { id: 'admin', label: lang === 'hi' ? 'एडमिन' : 'Admin', icon: <Settings className="w-5 h-5" />, badge: 0, onClick: () => setTab('admin') },
         ].map((item) => {
           const active = item.id === tab;
@@ -929,6 +1144,23 @@ export default function App() {
       </nav>
 
       {/* Modals & Drawers */}
+      <ProductDetailModal
+        product={activeDetailProduct}
+        lang={lang}
+        selectedVariantId={activeDetailProduct ? selectedVariants[activeDetailProduct.id] : undefined}
+        onSelectVariant={(variantId) => {
+          if (activeDetailProduct) {
+            setSelectedVariants((prev) => ({ ...prev, [activeDetailProduct.id]: variantId }));
+          }
+        }}
+        isFavorite={activeDetailProduct ? favSet.has(activeDetailProduct.id) : false}
+        onToggleFavorite={handleToggleFavorite}
+        onAddToCart={handleAddToCart}
+        onSpeak={handleSpeak}
+        onOpenAssetModal={(p) => setAssetProductId(p.id)}
+        onClose={() => setDetailProductId(null)}
+      />
+
       <AssetManagerModal
         product={activeAssetProduct}
         lang={lang}
@@ -943,11 +1175,21 @@ export default function App() {
         lang={lang}
         cart={cart}
         products={state.products}
+        deliverySlots={deliverySlots}
+        storeSettings={storeSettings}
+        savedAddresses={savedAddresses}
+        isOnline={isOnline}
+        onQueueOfflineOrder={(payload) =>
+          setOfflineQueue((prev) => [...prev, { localId: payload.id, createdAt: new Date().toISOString(), payload }])
+        }
         onUpdateQty={handleUpdateCartQty}
         onRemoveItem={handleRemoveCartItem}
         onClearCart={() => setCart([])}
+        onOpenAccount={() => setTab('orders')}
         onNotify={notify}
       />
+
+      <OfflineIndicator lang={lang} queuedCount={offlineQueue.length} />
 
       {/* Toast Stack */}
       <div
