@@ -11,6 +11,7 @@ import {
   Phone,
   Plus,
   Search,
+  Share2,
   Settings,
   ShoppingBag,
   Square,
@@ -203,6 +204,34 @@ export default function App() {
     }, 3200);
     toastTimers.current.push(timer);
   }, []);
+
+  const handleShareApp = useCallback(async () => {
+    const shareData = {
+      title: BRAND_INFO.hubTitleEn,
+      text:
+        lang === 'hi'
+          ? 'कमल दूध भण्डार का ऑनलाइन डेयरी कैटलॉग देखें और आसानी से ऑर्डर करें।'
+          : 'Explore the Kamal Doodh Bhandar online dairy catalogue and order easily.',
+      url: window.location.href,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') return;
+        notify(lang === 'hi' ? 'शेयर नहीं हो पाया। दोबारा कोशिश करें।' : 'Could not share. Please try again.', 'error');
+      }
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareData.url);
+      notify(lang === 'hi' ? 'ऐप लिंक कॉपी हो गया। अब WhatsApp पर शेयर करें।' : 'App link copied. Share it on WhatsApp.', 'success');
+    } catch {
+      notify(lang === 'hi' ? 'लिंक कॉपी नहीं हो पाया।' : 'Could not copy the app link.', 'error');
+    }
+  }, [lang, notify]);
 
   // Apply theme & lang to <html>
   useEffect(() => {
@@ -721,6 +750,15 @@ export default function App() {
                       <MessageCircle className="w-4 h-4" />
                       {lang === 'hi' ? 'WhatsApp ऑर्डर' : 'Order on WhatsApp'}
                     </a>
+                    <button
+                      type="button"
+                      onClick={handleShareApp}
+                      className="group inline-flex items-center gap-2 rounded-xl border-2 border-[#FFE08A] bg-gradient-to-r from-[#FFE08A] via-[#FFC94A] to-[#F4A928] px-5 py-2.5 text-sm font-extrabold text-[#38220A] shadow-[0_0_0_3px_rgba(255,224,138,0.18),0_8px_24px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70 whitespace-nowrap shrink-0 cursor-pointer"
+                      aria-label={lang === 'hi' ? 'ऐप शेयर करें' : 'Share app'}
+                    >
+                      <Share2 className="w-4 h-4" />
+                      {lang === 'hi' ? 'ऐप शेयर करें' : 'Share App'}
+                    </button>
                     <a
                       href={`tel:${BRAND_INFO.phone}`}
                       className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/20 transition whitespace-nowrap shrink-0"
