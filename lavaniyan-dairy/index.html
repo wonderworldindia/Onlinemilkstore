@@ -852,6 +852,23 @@ footer {
   tr { break-inside: avoid; }
 }
 </style>
+
+<style id="lavaniyan-v21-extra-styles">
+.lv-extra-btn{border:0!important;border-radius:999px!important;padding:9px 13px!important;font-weight:800!important;display:inline-flex!important;align-items:center!important;gap:6px!important;cursor:pointer!important;white-space:nowrap!important}
+.lv-highlight-btn{background:linear-gradient(120deg,#6d28d9,#9333ea)!important;color:#fff!important;box-shadow:0 4px 12px #6d28d944!important}
+.lv-share-btn{background:linear-gradient(120deg,#f97316,#ea580c)!important;color:#fff!important;box-shadow:0 4px 12px #ea580c33!important}
+.lv-highlights-backdrop{position:fixed;inset:0;z-index:10050;background:#101828aa;display:flex;align-items:center;justify-content:center;padding:16px}
+.lv-highlights-dialog{width:min(560px,100%);max-height:85vh;overflow:auto;background:#fff;color:#18223b;border-radius:22px;padding:20px;box-shadow:0 24px 70px #0005}
+.lv-highlights-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.lv-highlights-head h2{font-size:21px;margin:0;font-weight:900}
+.lv-highlights-close{border:0;background:#f1f5f9;border-radius:50%;width:38px;height:38px;font-size:22px;cursor:pointer}
+.lv-highlight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lv-highlight-card{border:1px solid #e7eaf2;border-radius:15px;padding:14px;background:linear-gradient(145deg,#fff,#f8f7ff)}
+.lv-highlight-card b{display:block;font-size:14px;margin-bottom:5px;color:#4c1d95}
+.lv-highlight-card span{font-size:12px;line-height:1.5;color:#475569}
+.lv-highlight-order{display:block;margin-top:14px;text-align:center;background:#16a34a;color:#fff;text-decoration:none;padding:13px;border-radius:13px;font-weight:900}
+@media(max-width:560px){.header-actions{flex-wrap:wrap;justify-content:flex-end;gap:6px}.lv-extra-btn{font-size:11px!important;padding:8px 10px!important}.lv-extra-btn span{display:inline}.lv-highlight-grid{grid-template-columns:1fr 1fr}}
+</style>
 </head>
 <body>
 <div id="errBanner" role="alert"></div>
@@ -866,6 +883,8 @@ footer {
       </div>
     </div>
     <div class="header-actions">
+      <button type="button" class="hdr-btn lv-extra-btn lv-highlight-btn" id="lvHighlightsBtn" aria-haspopup="dialog">✨ <span>Highlights</span></button>
+      <button type="button" class="hdr-btn lv-extra-btn lv-share-btn" id="lvShareAppBtn">↗ <span>Share App</span></button>
       <button type="button" class="hdr-btn" id="langToggle" aria-label="Toggle Hindi and English">हिं / EN</button>
       <a class="hdr-btn wa" id="hdrWaLink" href="https://wa.me/919536745719" target="_blank" rel="noopener noreferrer">
         <span>WhatsApp</span><span class="lbl-hide"> +91 72172 28823</span>
@@ -2514,6 +2533,48 @@ footer {
   });
 
   renderAll();
+})();
+</script>
+
+<script id="lavaniyan-v21-extra-script">
+(function(){
+  if(window.__lavaniyanV21Extras) return;
+  window.__lavaniyanV21Extras = true;
+  var header = document.querySelector('.header-actions');
+  if(!header) return;
+  var shareBtn = document.getElementById('lvShareAppBtn');
+  var highlightsBtn = document.getElementById('lvHighlightsBtn');
+  function closeHighlights(){
+    var old=document.getElementById('lvHighlightsBackdrop');
+    if(old) old.remove();
+  }
+  function openHighlights(){
+    closeHighlights();
+    var wrap=document.createElement('div');
+    wrap.className='lv-highlights-backdrop';
+    wrap.id='lvHighlightsBackdrop';
+    wrap.setAttribute('role','presentation');
+    wrap.innerHTML='<section class="lv-highlights-dialog" role="dialog" aria-modal="true" aria-labelledby="lvHighlightsTitle">'+
+      '<div class="lv-highlights-head"><h2 id="lvHighlightsTitle">✨ लवानियाँ डेयरी Highlights</h2><button class="lv-highlights-close" type="button" aria-label="Close">×</button></div>'+
+      '<div class="lv-highlight-grid">'+
+      '<div class="lv-highlight-card"><b>🥛 ताज़ा डेयरी उत्पाद</b><span>दूध, दही, पनीर, घी और अन्य उपलब्ध उत्पाद एक ही कैटलॉग में।</span></div>'+
+      '<div class="lv-highlight-card"><b>🛒 आसान ऑर्डर</b><span>उत्पाद चुनें, मात्रा तय करें और WhatsApp से ऑर्डर भेजें।</span></div>'+
+      '<div class="lv-highlight-card"><b>🎉 शादी व bulk orders</b><span>शादी-पार्टी और बड़े ऑर्डर के लिए सीधे संपर्क करें।</span></div>'+
+      '<div class="lv-highlight-card"><b>📱 मोबाइल फ्रेंडली</b><span>हिंदी/English, कार्ट और प्रिंटेबल रेट लिस्ट की सुविधा।</span></div>'+
+      '</div><a class="lv-highlight-order" href="https://wa.me/919536745719?text='+encodeURIComponent('नमस्ते, मुझे लवानियाँ डेयरी के उत्पादों और bulk order की जानकारी चाहिए।')+'" target="_blank" rel="noopener noreferrer">WhatsApp पर संपर्क करें · 9536745719</a></section>';
+    wrap.addEventListener('click',function(e){if(e.target===wrap||e.target.closest('.lv-highlights-close')) closeHighlights();});
+    document.body.appendChild(wrap);
+  }
+  if(highlightsBtn) highlightsBtn.addEventListener('click',openHighlights);
+  if(shareBtn) shareBtn.addEventListener('click',async function(){
+    var data={title:'लवानियाँ डेयरी',text:'लवानियाँ डेयरी — ताज़ा दूध और डेयरी उत्पादों का ऑनलाइन कैटलॉग।',url:location.href};
+    try{
+      if(navigator.share){await navigator.share(data);}
+      else if(navigator.clipboard && navigator.clipboard.writeText){await navigator.clipboard.writeText(location.href);alert('ऐप लिंक कॉपी हो गया।');}
+      else {window.prompt('ऐप लिंक कॉपी करें:',location.href);}
+    }catch(e){if(e && e.name!=='AbortError') alert('Share उपलब्ध नहीं हुआ। लिंक: '+location.href);}
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape') closeHighlights();});
 })();
 </script>
 </body>
