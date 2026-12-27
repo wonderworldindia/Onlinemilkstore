@@ -40,11 +40,22 @@ jobs:
           VITE_BASE: /Onlinemilkstore/
         run: bun run build
 
+      - name: Include standalone Lavaniyan Dairy app
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s lavaniyan-dairy/index.html
+          mkdir -p dist/lavaniyan-dairy
+          cp lavaniyan-dairy/index.html dist/lavaniyan-dairy/index.html
+          test -s dist/lavaniyan-dairy/index.html
+          echo "Lavaniyan standalone page copied into Pages artifact."
+
       - name: Verify production output
         shell: bash
         run: |
           set -euo pipefail
           test -s dist/index.html
+          test -s dist/lavaniyan-dairy/index.html
           if grep -qE 'src="/src/main\\.(tsx|jsx|ts|js)"' dist/index.html; then
             echo "ERROR: Uncompiled source entry point found in dist/index.html"
             exit 1
@@ -57,7 +68,7 @@ jobs:
           echo "Production HTML verified:"
           sed -n '1,100p' dist/index.html
           echo "Production files:"
-          find dist -maxdepth 2 -type f | sort | head -200
+          find dist -maxdepth 3 -type f | sort | head -250
           test -n "$(find dist/assets -maxdepth 1 -type f -name '*.js' -print -quit)"
           test -n "$(find dist/assets -maxdepth 1 -type f -name '*.css' -print -quit)"
 
