@@ -29,9 +29,15 @@ function mapFirebaseAuthError(err: unknown, lang: Lang): string {
     return lang === 'hi' ? 'पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।' : 'Password must be at least 6 characters.';
   }
   if (raw.includes('unauthorized-domain')) {
+    const host = typeof window !== 'undefined' ? window.location.hostname : 'wonderworldindia.github.io';
     return lang === 'hi'
-      ? 'यह डोमेन Firebase Authorized Domains में जोड़ा नहीं गया है।'
-      : 'This domain must be added under Firebase Console > Authentication > Settings > Authorized domains.';
+      ? `यह डोमेन (${host}) Firebase Authorized Domains में जोड़ा नहीं गया है। Firebase Console > Authentication > Settings > Authorized domains > Add domain में "${host}" जोड़ें।`
+      : `Domain "${host}" is not listed in Firebase Authorized Domains. Open Firebase Console > Authentication > Settings > Authorized domains > Add domain and add "${host}".`;
+  }
+  if (raw.includes('popup-blocked')) {
+    return lang === 'hi'
+      ? 'ब्राउज़र ने साइन-इन पॉपअप ब्लॉक किया। रीडायरेक्ट या ईमेल लॉगिन का उपयोग करें।'
+      : 'Browser blocked the sign-in popup. Please allow popups or use Email sign-in.';
   }
   return raw;
 }

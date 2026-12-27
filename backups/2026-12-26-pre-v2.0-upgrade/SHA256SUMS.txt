@@ -1,0 +1,1 @@
+1d0710dd7c7c5fc5d0322d75794ac337e90bdd03e299d70e281bd70b0519d52b  backups/2026-12-26-pre-v2.0-upgrade/kamal-doodh-bhandar-pre-v2.0.tar.gz

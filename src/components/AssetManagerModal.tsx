@@ -66,11 +66,34 @@ export const AssetManagerModal: React.FC<AssetManagerModalProps> = ({
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      onNotify(
+        lang === 'hi'
+          ? 'केवल JPG, PNG या WebP फ़ोटो समर्थित हैं।'
+          : 'Only JPG, PNG, or WebP images are supported.',
+        'warn'
+      );
+      e.target.value = '';
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      onNotify(
+        lang === 'hi'
+          ? 'फ़ोटो का आकार 5 MB से कम होना चाहिए।'
+          : 'Image file size must be 5 MB or less.',
+        'warn'
+      );
+      e.target.value = '';
+      return;
+    }
     try {
       const dataUrl = await compressImageFile(file);
       onUpdateImage(product.id, dataUrl);
       onNotify(
-        lang === 'hi' ? `${product.nameHi} की नई फोटो सेव हुई` : `Updated photo for ${product.nameEn}`,
+        lang === 'hi'
+          ? `${product.nameHi} की नई फोटो इस डिवाइस पर सेव हुई (क्लाउड सिंक के लिए https:// URL उपयोग करें)।`
+          : `Updated photo locally for ${product.nameEn} (use an https:// URL for cloud sync).`,
         'success'
       );
     } catch {
@@ -83,8 +106,12 @@ export const AssetManagerModal: React.FC<AssetManagerModalProps> = ({
   const handleApplyUrl = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = urlInput.trim();
-    if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://') && !trimmed.startsWith('data:image/')) {
-      onNotify(lang === 'hi' ? 'कृपया सही इमेज URL दर्ज करें' : 'Enter a valid https:// or data:image/ URL', 'warn');
+    if (!trimmed.startsWith('https://') && !trimmed.startsWith('http://') && !trimmed.startsWith('data:image/')) {
+      onNotify(lang === 'hi' ? 'कृपया सही https:// इमेज URL दर्ज करें' : 'Enter a valid https:// or data:image/ URL', 'warn');
+      return;
+    }
+    if (trimmed.length > 500 && !trimmed.startsWith('data:image/')) {
+      onNotify(lang === 'hi' ? 'URL 500 अक्षरों से छोटा होना चाहिए।' : 'Image URL must be 500 characters or fewer.', 'warn');
       return;
     }
     onUpdateImage(product.id, trimmed);

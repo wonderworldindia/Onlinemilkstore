@@ -73,13 +73,21 @@ import {
   parseOrderDateIso,
   resolveActiveWhatsapp,
 } from '../utils/erp';
+import {
+  deductStockForOrderIdempotent,
+  InventoryLedgerState,
+  restoreStockForCancelledOrderIdempotent,
+} from '../utils/inventory';
 import { AuthGatePanel } from './AuthGatePanel';
+import { InventoryExpiryPanel } from './InventoryExpiryPanel';
 
 interface AdminErpViewProps {
   lang: Lang;
   state: DairyHubState;
   deliverySlots: DeliverySlotConfig[];
   storeSettings: StoreSettingsConfig | Omit<StoreSettingsConfig, 'updatedAt'>;
+  inventoryLedger: InventoryLedgerState;
+  onUpdateInventoryLedger: (next: InventoryLedgerState) => void;
   onUpdateVariantPrice: (productId: string, variantId: string, price: number) => void;
   onToggleStock: (productId: string) => void;
   onToggleFeatured: (productId: string) => void;
@@ -104,6 +112,8 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
   state,
   deliverySlots,
   storeSettings,
+  inventoryLedger,
+  onUpdateInventoryLedger,
   onUpdateVariantPrice,
   onToggleStock,
   onToggleFeatured,
@@ -122,6 +132,7 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
   const [deletionReqs, setDeletionReqs] = useState<DeletionRequestRecord[]>([]);
   const [admins, setAdmins] = useState<AdminRecord[]>([]);
   const [seeding, setSeeding] = useState(false);
+  const [confirmSeedOpen, setConfirmSeedOpen] = useState(false);
 
   // Convenience PIN Lock (secondary layer AFTER Firebase Auth!)
   const [pinEnabled, setPinEnabled] = useState(false);
@@ -542,7 +553,7 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
           <button
             type="button"
             disabled={seeding}
-            onClick={handleSeedCatalog}
+            onClick={() => setConfirmSeedOpen(true)}
             className="ak-btn-purple inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-60"
           >
             <CloudUpload className="w-3.5 h-3.5" />
@@ -712,7 +723,16 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
                     <select
                       value={ord.status}
                       onChange={async (e) => {
-                        await updateOrderAdmin(ord, { status: e.target.value as OrderStatus }, actor);
+                        const nextStatus = e.target.value as OrderStatus;
+                        await updateOrderAdmin(ord, { status: nextStatus }, actor);
+                        if (['confirmed', 'preparing', 'out_for_delivery', 'delivered'].includes(nextStatus)) {
+                          const ded = deductStockForOrderIdempotent(inventoryLedger, ord, state.products, actor.email);
+                          if (ded.ok && !ded.skipped) onUpdateInventoryLedger(ded.state);
+                          else if (!ded.ok) onNotify(ded.error, 'warn');
+                        } else if (nextStatus === 'cancelled') {
+                          const res = restoreStockForCancelledOrderIdempotent(inventoryLedger, ord, state.products, actor.email);
+                          if (!res.skipped) onUpdateInventoryLedger(res.state);
+                        }
                         onNotify(`Order ${ord.orderNumber} updated`, 'success');
                       }}
                       className="ak-input rounded-lg px-2.5 py-1.5 text-xs font-semibold"
@@ -765,6 +785,15 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
       {/* 3. PRODUCTS & INVENTORY */}
       {section === 'products' && (
         <div className="space-y-5">
+          <InventoryExpiryPanel
+            lang={lang}
+            products={state.products}
+            ledger={inventoryLedger}
+            actorEmail={actor.email}
+            onUpdateLedger={onUpdateInventoryLedger}
+            onNotify={onNotify}
+          />
+
           <form onSubmit={handleCreateProduct} className="ak-card rounded-2xl p-5 space-y-3">
             <h2 className="text-sm font-bold text-[var(--ak-ink)] flex items-center gap-2">
               <Plus className="w-4 h-4" /> Add Product (Local + Cloud ERP)
@@ -1245,6 +1274,41 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
                 ))}
               </ul>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Sync Catalog Confirmation Modal */}
+      {confirmSeedOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setConfirmSeedOpen(false)}>
+          <div className="ak-card max-w-sm w-full rounded-2xl p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-display text-lg font-bold text-[var(--ak-ink)]">
+              {lang === 'hi' ? 'क्लाउड सिंक की पुष्टि करें' : 'Confirm Cloud Catalog Sync'}
+            </h3>
+            <p className="text-xs text-[var(--ak-ink-muted)] leading-relaxed">
+              {lang === 'hi'
+                ? 'यह बटन वर्तमान कैटलॉग, श्रेणियों, डिलीवरी स्लॉट्स और स्टोर सेटिंग्स को Firestore में अपडेट करेगा। कृपया पहले JSON बैकअप डाउनलोड करें।'
+                : 'This overwrites cloud product records, delivery slots, and settings/store with the current local state. Please download a JSON backup first.'}
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmSeedOpen(false)}
+                className="rounded-xl border border-[var(--ak-border)] px-4 py-2 text-xs font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmSeedOpen(false);
+                  void handleSeedCatalog();
+                }}
+                className="ak-btn-purple rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer"
+              >
+                Sync Now
+              </button>
+            </div>
           </div>
         </div>
       )}

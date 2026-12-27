@@ -1,11 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
+  getRedirectResult,
   onAuthStateChanged,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile,
   User,
@@ -139,6 +141,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setCloudStatusMessage(res.message);
     });
 
+    getRedirectResult(auth).catch(() => {
+      // Surface sign-in errors via user-initiated flow; ignore empty redirect results
+    });
+
     const unsub = onAuthStateChanged(auth, async (u) => {
       if (!alive) return;
       setUser(u);
@@ -153,7 +159,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [loadUserRecords]);
 
   const signInWithGoogle = async () => {
-    await signInWithPopup(auth, googleProvider);
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      const code = String((err as { code?: string })?.code || '');
+      if (code.includes('popup-blocked')) {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
+      throw err;
+    }
   };
 
   const signInEmail = async (email: string, password: string) => {

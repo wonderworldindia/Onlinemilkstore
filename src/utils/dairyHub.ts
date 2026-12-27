@@ -135,7 +135,9 @@ export function buildDairyWhatsAppOrderUrl(payload: {
   slot: DeliverySlotId;
   note: string;
   lang: Lang;
+  whatsapp?: string;
 }): string {
+  const targetWhatsapp = payload.whatsapp || BRAND_INFO.whatsapp;
   const slotText =
     payload.slot === 'morning'
       ? payload.lang === 'hi'
@@ -157,19 +159,25 @@ export function buildDairyWhatsAppOrderUrl(payload: {
       ? `नमस्ते ${BRAND_INFO.hubTitleHi},\nमैं यह डेयरी ऑर्डर बुक करना चाहता/चाहती हूँ:\n\n${itemsText}\n\n• कुल राशि: ${formatINR(payload.subtotal)}\n• डिलीवरी स्लॉट: ${slotText}\n• नाम: ${payload.customerName}\n• मोबाइल: ${payload.customerPhone}\n• पता: ${payload.address}${payload.note ? `\n• नोट: ${payload.note}` : ''}\n\nकृपया पुष्टि करें। धन्यवाद!`
       : `Hello ${BRAND_INFO.hubTitleEn},\nI would like to place the following dairy order:\n\n${itemsText}\n\n• Total Amount: ${formatINR(payload.subtotal)}\n• Delivery Slot: ${slotText}\n• Name: ${payload.customerName}\n• Phone: ${payload.customerPhone}\n• Address: ${payload.address}${payload.note ? `\n• Note: ${payload.note}` : ''}\n\nPlease confirm availability. Thank you!`;
 
-  return `https://wa.me/${BRAND_INFO.whatsapp}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${targetWhatsapp}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildDairyItemShareUrl(
   product: DairyProduct,
   variant: ProductVariant,
-  lang: Lang
+  lang: Lang,
+  whatsapp?: string
 ): string {
+  const targetWhatsapp = whatsapp || BRAND_INFO.whatsapp;
+  const display =
+    targetWhatsapp.length === 12 && targetWhatsapp.startsWith('91')
+      ? `+91 ${targetWhatsapp.slice(2, 7)} ${targetWhatsapp.slice(7)}`
+      : BRAND_INFO.whatsappDisplay;
   const text =
     lang === 'hi'
-      ? `${BRAND_INFO.hubTitleHi}\n${product.nameHi} (${variant.labelHi}) — ${formatINR(variant.price)}\n${product.descHi}\nSKU: ${product.sku}\nऑर्डर करें (WhatsApp): ${BRAND_INFO.whatsappDisplay} | ${BRAND_INFO.website}`
-      : `${BRAND_INFO.hubTitleEn}\n${product.nameEn} (${variant.labelEn}) — ${formatINR(variant.price)}\n${product.descEn}\nSKU: ${product.sku}\nOrder on WhatsApp: ${BRAND_INFO.whatsappDisplay} | ${BRAND_INFO.website}`;
-  return `https://wa.me/${BRAND_INFO.whatsapp}?text=${encodeURIComponent(text)}`;
+      ? `${BRAND_INFO.hubTitleHi}\n${product.nameHi} (${variant.labelHi}) — ${formatINR(variant.price)}\n${product.descHi}\nSKU: ${product.sku}\nऑर्डर करें (WhatsApp): ${display} | ${BRAND_INFO.website}`
+      : `${BRAND_INFO.hubTitleEn}\n${product.nameEn} (${variant.labelEn}) — ${formatINR(variant.price)}\n${product.descEn}\nSKU: ${product.sku}\nOrder on WhatsApp: ${display} | ${BRAND_INFO.website}`;
+  return `https://wa.me/${targetWhatsapp}?text=${encodeURIComponent(text)}`;
 }
 
 export function exportCatalogToCsv(products: DairyProduct[]): string {

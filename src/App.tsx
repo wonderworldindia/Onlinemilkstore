@@ -81,11 +81,17 @@ import {
   formatWhatsappDisplay,
   resolveActiveWhatsapp,
 } from './utils/erp';
+import {
+  canSellProduct,
+  createEmptyInventoryLedgerState,
+  InventoryLedgerState,
+} from './utils/inventory';
 
 const STATE_KEY = 'apna_kirana_dairy_hub_v6';
 const CART_KEY = 'apna_kirana_dairy_cart_v6';
 const PREFS_KEY = 'apna_kirana_dairy_prefs_v6';
 const QUEUE_KEY = 'kdb_offline_order_queue_v2';
+const INVENTORY_LEDGER_KEY = 'kdb_inventory_ledger_v2';
 
 const THEMES: { id: ThemeMode; hi: string; en: string; swatch: string }[] = [
   { id: 'royal-blue', hi: 'रॉयल ब्लू', en: 'Blue & White', swatch: '#0E3473' },
@@ -175,6 +181,21 @@ export default function App() {
       // Ignore
     }
     return [];
+  });
+
+  const [inventoryLedger, setInventoryLedger] = useState<InventoryLedgerState>(() => {
+    try {
+      const raw = localStorage.getItem(INVENTORY_LEDGER_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as InventoryLedgerState;
+        if (parsed && parsed.entries && Array.isArray(parsed.movements)) {
+          return parsed;
+        }
+      }
+    } catch {
+      // Fallback to empty unverified ledger (never fabricate stock/expiry)
+    }
+    return createEmptyInventoryLedgerState();
   });
 
   // Cloud-synced ERP state
@@ -276,6 +297,14 @@ export default function App() {
       // Ignore
     }
   }, [offlineQueue]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(INVENTORY_LEDGER_KEY, JSON.stringify(inventoryLedger));
+    } catch {
+      // Ignore
+    }
+  }, [inventoryLedger]);
 
   // Live Firestore public subscriptions (falls back silently to bundled 30 items if empty/offline)
   useEffect(() => {
@@ -437,11 +466,34 @@ export default function App() {
   };
 
   const handleAddToCart = (product: DairyProduct) => {
-    if (!product.inStock) {
-      notify(lang === 'hi' ? 'यह उत्पाद अभी उपलब्ध नहीं है' : 'This item is currently out of stock', 'warn');
+    const variant = getActiveVariant(product, selectedVariants[product.id]);
+    const existingQty =
+      cart.find((c) => c.productId === product.id && c.variantId === variant.id)?.qty ?? 0;
+    const sellCheck = canSellProduct(
+      product,
+      existingQty + 1,
+      inventoryLedger.entries[product.id]
+    );
+    if (!sellCheck.allowed) {
+      if (sellCheck.reason === 'expired') {
+        notify(
+          lang === 'hi'
+            ? `${product.nameHi} एक्सपायर्ड है — इसकी बिक्री बंद है।`
+            : `${product.nameEn} is expired and blocked from sale.`,
+          'error'
+        );
+      } else if (sellCheck.reason === 'insufficient_stock') {
+        notify(
+          lang === 'hi'
+            ? `केवल ${sellCheck.available} पैक स्टॉक में उपलब्ध हैं।`
+            : `Only ${sellCheck.available} unit(s) available in stock.`,
+          'warn'
+        );
+      } else {
+        notify(lang === 'hi' ? 'यह उत्पाद अभी उपलब्ध नहीं है' : 'This item is currently out of stock', 'warn');
+      }
       return;
     }
-    const variant = getActiveVariant(product, selectedVariants[product.id]);
     setCart((prev) => {
       const idx = prev.findIndex((c) => c.productId === product.id && c.variantId === variant.id);
       if (idx >= 0) {
@@ -486,7 +538,7 @@ export default function App() {
     const nextItems: DairyCartItem[] = [];
     for (const it of order.items) {
       const prod = state.products.find((p) => p.id === it.productId || p.sku === it.sku);
-      if (prod && prod.inStock) {
+      if (prod && canSellProduct(prod, it.qty, inventoryLedger.entries[prod.id]).allowed) {
         nextItems.push({ productId: prod.id, variantId: it.variantId || prod.variants[0].id, qty: it.qty });
       }
     }
@@ -833,7 +885,7 @@ export default function App() {
                 },
                 {
                   label: lang === 'hi' ? 'सक्रिय कूपन' : 'Active Offer',
-                  value: 'FRESH20',
+                  value: (storeSettings.coupons || []).find((c) => c.active)?.code || '—',
                   sub: lang === 'hi' ? `₹${storeSettings.freeDeliveryAbove}+ पर मुफ़्त डिलीवरी` : `Free delivery ₹${storeSettings.freeDeliveryAbove}+`,
                   onClick: () => setCartOpen(true),
                 },
@@ -1089,7 +1141,7 @@ export default function App() {
                                 {lang === 'hi' ? 'कार्ट में जोड़ें' : 'Add to Cart'}
                               </button>
                               <a
-                                href={buildDairyItemShareUrl(product, activeVar, lang)}
+                                href={buildDairyItemShareUrl(product, activeVar, lang, activeWhatsapp)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={`WhatsApp share ${product.nameEn}`}
@@ -1179,6 +1231,8 @@ export default function App() {
             state={state}
             deliverySlots={deliverySlots}
             storeSettings={storeSettings}
+            inventoryLedger={inventoryLedger}
+            onUpdateInventoryLedger={setInventoryLedger}
             onUpdateVariantPrice={handleUpdateVariantPrice}
             onToggleStock={handleToggleStock}
             onToggleFeatured={handleToggleFeatured}
@@ -1273,6 +1327,8 @@ export default function App() {
           }
         }}
         isFavorite={activeDetailProduct ? favSet.has(activeDetailProduct.id) : false}
+        whatsappPrimary={activeWhatsapp}
+        inventoryEntry={activeDetailProduct ? inventoryLedger.entries[activeDetailProduct.id] : undefined}
         onToggleFavorite={handleToggleFavorite}
         onAddToCart={handleAddToCart}
         onSpeak={handleSpeak}
@@ -1297,6 +1353,7 @@ export default function App() {
         deliverySlots={deliverySlots}
         storeSettings={storeSettings}
         savedAddresses={savedAddresses}
+        inventoryLedger={inventoryLedger}
         isOnline={isOnline}
         onQueueOfflineOrder={(payload) =>
           setOfflineQueue((prev) => [...prev, { localId: payload.id, createdAt: new Date().toISOString(), payload }])

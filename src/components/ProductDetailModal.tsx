@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Heart, Image as ImageIcon, MessageCircle, Plus, Volume2, X } from 'lucide-react';
 import { DairyProduct, Lang, ProductVariant } from '../types/dairy';
 import { buildDairyItemShareUrl, formatINR } from '../utils/dairyHub';
+import { classifyExpiryStatus, ProductInventoryLedger } from '../utils/inventory';
 
 interface Props {
   product: DairyProduct | null;
@@ -9,6 +10,8 @@ interface Props {
   selectedVariantId?: string;
   onSelectVariant: (variantId: string) => void;
   isFavorite: boolean;
+  whatsappPrimary?: string;
+  inventoryEntry?: ProductInventoryLedger;
   onToggleFavorite: (product: DairyProduct) => void;
   onAddToCart: (product: DairyProduct) => void;
   onSpeak: (text: string) => void;
@@ -22,6 +25,8 @@ export const ProductDetailModal: React.FC<Props> = ({
   selectedVariantId,
   onSelectVariant,
   isFavorite,
+  whatsappPrimary,
+  inventoryEntry,
   onToggleFavorite,
   onAddToCart,
   onSpeak,
@@ -50,6 +55,9 @@ export const ProductDetailModal: React.FC<Props> = ({
     typeof product.lowStockThreshold === 'number' &&
     product.stockQty > 0 &&
     product.stockQty <= product.lowStockThreshold;
+  const expiryInfo = classifyExpiryStatus(inventoryEntry);
+  const isExpired = expiryInfo.status === 'expired';
+  const buyDisabled = !product.inStock || isExpired;
 
   return (
     <div
@@ -118,17 +126,30 @@ export const ProductDetailModal: React.FC<Props> = ({
             </div>
 
             <div className="text-xs flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span
-                className={
-                  product.inStock
-                    ? 'font-semibold text-[var(--ak-ok)]'
-                    : 'font-semibold text-[var(--ak-bad)]'
-                }
-              >
-                {product.inStock
-                  ? lang === 'hi' ? 'उपलब्ध (In Stock)' : 'In Stock'
-                  : lang === 'hi' ? 'समाप्त (Out of Stock)' : 'Out of Stock'}
-              </span>
+              {isExpired ? (
+                <span className="font-semibold text-[var(--ak-bad)]">
+                  {lang === 'hi'
+                    ? `एक्सपायर्ड (${expiryInfo.earliestDate}) — बिक्री बंद`
+                    : `Expired (${expiryInfo.earliestDate}) — Sale Blocked`}
+                </span>
+              ) : (
+                <span
+                  className={
+                    product.inStock
+                      ? 'font-semibold text-[var(--ak-ok)]'
+                      : 'font-semibold text-[var(--ak-bad)]'
+                  }
+                >
+                  {product.inStock
+                    ? lang === 'hi' ? 'उपलब्ध (In Stock)' : 'In Stock'
+                    : lang === 'hi' ? 'समाप्त (Out of Stock)' : 'Out of Stock'}
+                </span>
+              )}
+              {(expiryInfo.status === 'expiring_soon' || expiryInfo.status === 'fresh') && expiryInfo.earliestDate && (
+                <span className={`font-mono-num font-semibold ${expiryInfo.status === 'expiring_soon' ? 'text-amber-600' : 'text-[var(--ak-ink-soft)]'}`}>
+                  {lang === 'hi' ? `एक्सपायरी: ${expiryInfo.earliestDate}` : `Expiry: ${expiryInfo.earliestDate}`}
+                </span>
+              )}
               {lowStock && (
                 <span className="font-semibold text-[var(--ak-warn)]">
                   {lang === 'hi'
@@ -185,17 +206,19 @@ export const ProductDetailModal: React.FC<Props> = ({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  disabled={!product.inStock}
+                  disabled={buyDisabled}
                   onClick={() => onAddToCart(product)}
                   className={`ak-btn-primary flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold cursor-pointer ${
-                    !product.inStock ? 'opacity-45 cursor-not-allowed' : ''
+                    buyDisabled ? 'opacity-45 cursor-not-allowed' : ''
                   }`}
                 >
                   <Plus className="w-4 h-4" />
-                  {lang === 'hi' ? 'कार्ट में जोड़ें' : 'Add to Cart'}
+                  {isExpired
+                    ? lang === 'hi' ? 'एक्सपायर्ड' : 'Expired'
+                    : lang === 'hi' ? 'कार्ट में जोड़ें' : 'Add to Cart'}
                 </button>
                 <a
-                  href={buildDairyItemShareUrl(product, activeVar, lang)}
+                  href={buildDairyItemShareUrl(product, activeVar, lang, whatsappPrimary)}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Order via WhatsApp"

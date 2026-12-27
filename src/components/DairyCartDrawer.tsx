@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Loader2,
@@ -34,6 +34,7 @@ import {
   normalizeIndianPhone,
   resolveActiveWhatsapp,
 } from '../utils/erp';
+import { canSellProduct, InventoryLedgerState } from '../utils/inventory';
 
 interface DairyCartDrawerProps {
   open: boolean;
@@ -44,6 +45,7 @@ interface DairyCartDrawerProps {
   deliverySlots: DeliverySlotConfig[];
   storeSettings: StoreSettingsConfig | Omit<StoreSettingsConfig, 'updatedAt'>;
   savedAddresses: SavedAddress[];
+  inventoryLedger?: InventoryLedgerState;
   isOnline: boolean;
   onQueueOfflineOrder: (payload: Omit<CloudOrder, 'createdAt' | 'updatedAt'>) => void;
   onUpdateQty: (productId: string, variantId: string, delta: number) => void;
@@ -62,6 +64,7 @@ export const DairyCartDrawer: React.FC<DairyCartDrawerProps> = ({
   deliverySlots,
   storeSettings,
   savedAddresses,
+  inventoryLedger,
   isOnline,
   onQueueOfflineOrder,
   onUpdateQty,
@@ -96,6 +99,14 @@ export const DairyCartDrawer: React.FC<DairyCartDrawerProps> = ({
   const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<Omit<CloudOrder, 'createdAt' | 'updatedAt'> | null>(null);
+
+  const hasSyncedUserName = useRef(Boolean(user?.displayName));
+  useEffect(() => {
+    if (!hasSyncedUserName.current && user?.displayName) {
+      hasSyncedUserName.current = true;
+      setCustomerName((prev) => prev || user.displayName || '');
+    }
+  }, [user?.displayName]);
 
   useEffect(() => {
     if (!open) return;
@@ -141,6 +152,31 @@ export const DairyCartDrawer: React.FC<DairyCartDrawerProps> = ({
   const validateForm = (): boolean => {
     setErrorMsg('');
     if (rows.length === 0) return false;
+    for (const r of rows) {
+      const check = canSellProduct(r.product, r.qty, inventoryLedger?.entries[r.product.id]);
+      if (!check.allowed) {
+        if (check.reason === 'expired') {
+          setErrorMsg(
+            lang === 'hi'
+              ? `${r.product.nameHi} एक्सपायर्ड है — कृपया इसे कार्ट से हटाएँ।`
+              : `${r.product.nameEn} is expired and blocked from checkout. Please remove it.`
+          );
+        } else if (check.reason === 'insufficient_stock') {
+          setErrorMsg(
+            lang === 'hi'
+              ? `${r.product.nameHi} का केवल ${check.available} स्टॉक उपलब्ध है।`
+              : `Only ${check.available} unit(s) available for ${r.product.nameEn}.`
+          );
+        } else {
+          setErrorMsg(
+            lang === 'hi'
+              ? `${r.product.nameHi} अभी उपलब्ध नहीं है।`
+              : `${r.product.nameEn} is currently out of stock.`
+          );
+        }
+        return false;
+      }
+    }
     if (!customerName.trim() || customerName.trim().length < 2) {
       setErrorMsg(lang === 'hi' ? 'कृपया अपना नाम दर्ज करें।' : 'Please enter your full name.');
       return false;
@@ -366,7 +402,13 @@ export const DairyCartDrawer: React.FC<DairyCartDrawerProps> = ({
               </div>
               <a
                 href={`https://wa.me/${activeWhatsapp}?text=${encodeURIComponent(
-                  `Kamal Doodh Bhandar Order Confirmation: ${confirmedOrder.orderNumber} | Total: Rs.${confirmedOrder.total} | ${confirmedOrder.customerName} (${confirmedOrder.customerPhone}) | ${confirmedOrder.deliveryAddress}, ${confirmedOrder.deliveryArea}`
+                  lang === 'hi'
+                    ? `नमस्ते ${BRAND_INFO.hubTitleHi},\nऑर्डर नं.: ${confirmedOrder.orderNumber}\n\n${confirmedOrder.items
+                        .map((i, idx) => `${idx + 1}. ${i.nameHi} (${i.variantLabel}) × ${i.qty} = ${formatINR(i.lineTotal)}`)
+                        .join('\n')}\n\n• कुल राशि: ${formatINR(confirmedOrder.total)}\n• भुगतान: ${confirmedOrder.paymentMethod === 'cod' ? 'COD' : 'UPI रिकॉर्ड'}\n• स्लॉट: ${confirmedOrder.deliveryDate} · ${confirmedOrder.deliverySlotLabel || confirmedOrder.deliverySlotId}\n• नाम: ${confirmedOrder.customerName} (${confirmedOrder.customerPhone})\n• पता: ${confirmedOrder.deliveryAddress}, ${confirmedOrder.deliveryArea}`
+                    : `Hello ${BRAND_INFO.hubTitleEn},\nOrder No: ${confirmedOrder.orderNumber}\n\n${confirmedOrder.items
+                        .map((i, idx) => `${idx + 1}. ${i.nameEn} (${i.variantLabel}) × ${i.qty} = ${formatINR(i.lineTotal)}`)
+                        .join('\n')}\n\n• Total: ${formatINR(confirmedOrder.total)}\n• Payment: ${confirmedOrder.paymentMethod === 'cod' ? 'COD' : 'UPI Record'}\n• Slot: ${confirmedOrder.deliveryDate} · ${confirmedOrder.deliverySlotLabel || confirmedOrder.deliverySlotId}\n• Name: ${confirmedOrder.customerName} (${confirmedOrder.customerPhone})\n• Address: ${confirmedOrder.deliveryAddress}, ${confirmedOrder.deliveryArea}`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

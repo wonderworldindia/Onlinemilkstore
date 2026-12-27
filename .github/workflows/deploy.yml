@@ -33,7 +33,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Run business logic tests
-        run: bun test src/utils/dairyHub.test.ts src/utils/business.test.ts
+        run: bun test src/utils/dairyHub.test.ts src/utils/erp.test.ts src/utils/inventory.test.ts src/utils/business.test.ts
 
       - name: Build production site
         env:
