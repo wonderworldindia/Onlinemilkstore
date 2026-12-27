@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Download, RefreshCw, WifiOff, X } from 'lucide-react';
 import { useOnlineStatus, usePWAInstall } from '../hooks/usePWAInstall';
 import { Lang } from '../types/dairy';
@@ -91,6 +91,72 @@ export const OfflineIndicator: React.FC<{ lang: Lang; queuedCount?: number }> = 
             ? `${queuedCount} ऑफ़लाइन ऑर्डर सिंक हो रहे हैं...`
             : `Syncing ${queuedCount} queued order(s)...`}
       </span>
+    </div>
+  );
+};
+
+export const PWAUpdateBanner: React.FC<{
+  lang: Lang;
+  onOfflineReady?: () => void;
+}> = ({ lang, onOfflineReady }) => {
+  const [needRefresh, setNeedRefresh] = useState(false);
+  const [applyUpdate, setApplyUpdate] = useState<(() => Promise<void>) | null>(null);
+
+  useEffect(() => {
+    if (!import.meta.env.PROD || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+      return;
+    }
+    let mounted = true;
+    import('virtual:pwa-register')
+      .then(({ registerSW }) => {
+        if (!mounted) return;
+        const updateSW = registerSW({
+          onNeedRefresh() {
+            if (mounted) setNeedRefresh(true);
+          },
+          onOfflineReady() {
+            if (mounted && onOfflineReady) onOfflineReady();
+          },
+        });
+        setApplyUpdate(() => () => updateSW(true));
+      })
+      .catch(() => {
+        // Ignore registration errors inside restricted iframes/previews.
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [onOfflineReady]);
+
+  if (!needRefresh) return null;
+
+  return (
+    <div
+      role="status"
+      className="fixed bottom-20 md:bottom-4 left-1/2 -translate-x-1/2 z-50 ak-card flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-xl border border-[var(--ak-gold)]/60 no-print"
+    >
+      <RefreshCw className="w-4 h-4 text-[var(--ak-brand)] shrink-0" />
+      <span className="text-[var(--ak-ink)] whitespace-nowrap">
+        {lang === 'hi' ? 'नया वर्ज़न उपलब्ध है!' : 'A new update is ready!'}
+      </span>
+      <button
+        type="button"
+        onClick={() => {
+          if (applyUpdate) void applyUpdate();
+          else window.location.reload();
+        }}
+        className="ak-btn-primary rounded-lg px-3 py-1 text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+      >
+        {lang === 'hi' ? 'अपडेट करें' : 'Reload'}
+      </button>
+      <button
+        type="button"
+        aria-label={lang === 'hi' ? 'बंद करें' : 'Dismiss update notice'}
+        onClick={() => setNeedRefresh(false)}
+        className="p-1 rounded-md text-[var(--ak-ink-soft)] hover:text-[var(--ak-ink)] cursor-pointer"
+      >
+        <X className="w-3.5 h-3.5" />
+      </button>
     </div>
   );
 };

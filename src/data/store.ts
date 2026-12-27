@@ -10,7 +10,7 @@ export const STORE_INFO = {
   addressEn: 'Malpura (Opp. Thana), Jagner Road, Agra',
   phonePrimary: '8273591522',
   phoneSecondary: '7217228823',
-  whatsappPrimary: '918273591522',
+  whatsappPrimary: '917217228823',
   whatsappSecondary: '917217228823',
   ecosystemHi: 'Wonder World Project — Vishwa Tech Group',
   ecosystemEn: 'Wonder World Project — Vishwa Tech Group',

@@ -26,10 +26,12 @@ import { CloudOrder, FavoriteRecord, SavedAddress } from '../types/erp';
 import { formatINR } from '../utils/dairyHub';
 import {
   buildOrderWhatsAppMessageUrl,
+  formatWhatsappDisplay,
   generateSafeId,
   isValidIndianPhone,
   ORDER_STATUS_META,
   parseOrderDateIso,
+  resolveActiveWhatsapp,
 } from '../utils/erp';
 import { AuthGatePanel } from './AuthGatePanel';
 
@@ -40,6 +42,7 @@ interface Props {
   orders: CloudOrder[];
   addresses: SavedAddress[];
   favorites: FavoriteRecord[];
+  whatsappPrimary?: string;
   onRepeatOrder: (order: CloudOrder) => void;
   onNotify: (msg: string, tone?: 'info' | 'success' | 'warn' | 'error') => void;
 }
@@ -51,9 +54,12 @@ export const CustomerPortalView: React.FC<Props> = ({
   orders,
   addresses,
   favorites,
+  whatsappPrimary,
   onRepeatOrder,
   onNotify,
 }) => {
+  const activeWhatsapp = resolveActiveWhatsapp(whatsappPrimary, BRAND_INFO.whatsapp);
+  const activeWhatsappDisplay = formatWhatsappDisplay(activeWhatsapp);
   const { user, loading, logout, resendVerification, refreshProfile } = useAuth();
   const [subTab, setSubTab] = useState<'orders' | 'addresses' | 'favorites' | 'profile'>(
     initialSubTab === 'profile' ? 'profile' : 'orders'
@@ -87,7 +93,7 @@ export const CustomerPortalView: React.FC<Props> = ({
               : 'Prefer guest ordering? Order directly on WhatsApp without signing in:'}
           </p>
           <a
-            href={`https://wa.me/${BRAND_INFO.whatsapp}?text=${encodeURIComponent(
+            href={`https://wa.me/${activeWhatsapp}?text=${encodeURIComponent(
               lang === 'hi'
                 ? `नमस्ते ${BRAND_INFO.hubTitleHi}, मुझे सहायता / ऑर्डर चाहिए।`
                 : `Hello ${BRAND_INFO.hubTitleEn}, I need help placing an order.`
@@ -97,7 +103,7 @@ export const CustomerPortalView: React.FC<Props> = ({
             className="ak-btn-wa inline-flex items-center gap-2 rounded-xl px-4 py-2 font-semibold"
           >
             <MessageCircle className="w-4 h-4" />
-            WhatsApp {BRAND_INFO.phone}
+            WhatsApp {activeWhatsappDisplay}
           </a>
         </div>
       </div>
@@ -313,7 +319,7 @@ export const CustomerPortalView: React.FC<Props> = ({
                         {lang === 'hi' ? 'इनवॉइस' : 'Invoice'}
                       </button>
                       <a
-                        href={buildOrderWhatsAppMessageUrl(ord, lang)}
+                        href={buildOrderWhatsAppMessageUrl(ord, lang, activeWhatsapp)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="ak-btn-wa inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold"
@@ -476,8 +482,8 @@ export const CustomerPortalView: React.FC<Props> = ({
               <a href={`tel:${BRAND_INFO.phoneSecondary}`} className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ak-border)] px-4 py-2 text-xs font-semibold font-mono-num">
                 <Phone className="w-3.5 h-3.5" /> {BRAND_INFO.phoneSecondary}
               </a>
-              <a href={`https://wa.me/${BRAND_INFO.whatsapp}`} target="_blank" rel="noopener noreferrer" className="ak-btn-wa inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold">
-                <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+              <a href={`https://wa.me/${activeWhatsapp}`} target="_blank" rel="noopener noreferrer" className="ak-btn-wa inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold">
+                <MessageCircle className="w-3.5 h-3.5" /> WhatsApp {activeWhatsappDisplay}
               </a>
             </div>
           </div>
@@ -528,7 +534,7 @@ export const CustomerPortalView: React.FC<Props> = ({
               <div>
                 <h3 className="font-display text-lg font-bold">{BRAND_INFO.brandName}</h3>
                 <p className="text-xs text-slate-600">कमल दूध भण्डार · मलपुरा, जगनेर रोड, आगरा</p>
-                <p className="text-xs font-mono-num text-slate-600">Ph: {BRAND_INFO.phone}, {BRAND_INFO.phoneSecondary}</p>
+                <p className="text-xs font-mono-num text-slate-600">Call: {BRAND_INFO.phone}, {BRAND_INFO.phoneSecondary} · WhatsApp: {activeWhatsappDisplay}</p>
               </div>
               <div className="text-right text-xs">
                 <div className="font-mono-num font-bold">{invoiceOrder.orderNumber}</div>

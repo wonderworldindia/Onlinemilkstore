@@ -28,7 +28,7 @@ import { ImagesPanelView } from './components/ImagesPanelView';
 import { PrintCatalogView } from './components/PrintCatalogView';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { PromptsPackView } from './components/PromptsPackView';
-import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator, PWAInstallButton, PWAUpdateBanner } from './components/PWAInstallButton';
 import { useAuth } from './context/AuthContext';
 import {
   BRAND_INFO,
@@ -75,7 +75,12 @@ import {
   getCategoryCounts,
 } from './utils/dairyHub';
 import { speakNarration, stopNarration } from './utils/dairySpeech';
-import { DEFAULT_DELIVERY_SLOTS, DEFAULT_STORE_SETTINGS } from './utils/erp';
+import {
+  DEFAULT_DELIVERY_SLOTS,
+  DEFAULT_STORE_SETTINGS,
+  formatWhatsappDisplay,
+  resolveActiveWhatsapp,
+} from './utils/erp';
 
 const STATE_KEY = 'apna_kirana_dairy_hub_v6';
 const CART_KEY = 'apna_kirana_dairy_cart_v6';
@@ -402,6 +407,15 @@ export default function App() {
   const activeDetailProduct = useMemo(
     () => state.products.find((p) => p.id === detailProductId) ?? null,
     [state.products, detailProductId]
+  );
+
+  const activeWhatsapp = useMemo(
+    () => resolveActiveWhatsapp(storeSettings.whatsappPrimary, BRAND_INFO.whatsapp),
+    [storeSettings.whatsappPrimary]
+  );
+  const activeWhatsappDisplay = useMemo(
+    () => formatWhatsappDisplay(activeWhatsapp),
+    [activeWhatsapp]
   );
 
   const handleSpeak = (text: string) => {
@@ -738,7 +752,7 @@ export default function App() {
 
                   <div className="flex flex-wrap items-center gap-3">
                     <a
-                      href={`https://wa.me/${BRAND_INFO.whatsapp}?text=${encodeURIComponent(
+                      href={`https://wa.me/${activeWhatsapp}?text=${encodeURIComponent(
                         lang === 'hi'
                           ? `नमस्ते ${BRAND_INFO.hubTitleHi}, मुझे डेयरी उत्पाद ऑर्डर करने हैं।`
                           : `Hello ${BRAND_INFO.hubTitleEn}, I would like to order fresh dairy products.`
@@ -1119,6 +1133,7 @@ export default function App() {
             orders={userOrders}
             addresses={savedAddresses}
             favorites={favorites}
+            whatsappPrimary={activeWhatsapp}
             onRepeatOrder={handleRepeatOrder}
             onNotify={notify}
           />
@@ -1192,7 +1207,11 @@ export default function App() {
             </div>
             <div className="flex items-center gap-1.5 font-mono-num">
               <Phone className="w-3.5 h-3.5" />
-              <span>+91 {BRAND_INFO.phone}, {BRAND_INFO.phoneSecondary}</span>
+              <span>Call: +91 {BRAND_INFO.phone}, {BRAND_INFO.phoneSecondary}</span>
+            </div>
+            <div className="flex items-center gap-1.5 font-mono-num">
+              <MessageCircle className="w-3.5 h-3.5 text-[var(--ak-ok)]" />
+              <span>WhatsApp: {activeWhatsappDisplay}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Mail className="w-3.5 h-3.5" />
@@ -1290,6 +1309,15 @@ export default function App() {
       />
 
       <OfflineIndicator lang={lang} queuedCount={offlineQueue.length} />
+      <PWAUpdateBanner
+        lang={lang}
+        onOfflineReady={() =>
+          notify(
+            lang === 'hi' ? 'ऐप अब ऑफ़लाइन उपयोग के लिए तैयार है।' : 'App is ready to work offline.',
+            'info'
+          )
+        }
+      />
 
       {/* Toast Stack */}
       <div

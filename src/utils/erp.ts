@@ -14,7 +14,7 @@ export const DEFAULT_STORE_SETTINGS: Omit<StoreSettingsConfig, 'updatedAt'> = {
   storeNameEn: 'Kamal Doodh Bhandar',
   phonePrimary: '8273591522',
   phoneSecondary: '7217228823',
-  whatsappPrimary: '918273591522',
+  whatsappPrimary: '917217228823',
   addressHi: 'मलपुरा (थाने के सामने), जगनेर रोड, आगरा',
   addressEn: 'Malpura (Opp. Thana), Jagner Road, Agra',
   upiId: '8273591522@ybl',
@@ -385,7 +385,7 @@ export function buildDeliveryReportCsv(orders: CloudOrder[]): string {
   return [header.map(escapeCsvCell).join(','), ...rows.map((r) => r.map(escapeCsvCell).join(','))].join('\n');
 }
 
-export function buildOrderWhatsAppMessageUrl(order: CloudOrder, lang: 'hi' | 'en', whatsapp = '918273591522'): string {
+export function buildOrderWhatsAppMessageUrl(order: CloudOrder, lang: 'hi' | 'en', whatsapp = '917217228823'): string {
   const statusLabel = ORDER_STATUS_META[order.status][lang];
   const itemsText = order.items
     .map((i, idx) => `${idx + 1}. ${lang === 'hi' ? i.nameHi : i.nameEn} (${i.variantLabel}) × ${i.qty} = ₹${i.lineTotal}`)
@@ -395,6 +395,78 @@ export function buildOrderWhatsAppMessageUrl(order: CloudOrder, lang: 'hi' | 'en
       ? `कमल दूध भण्डार — ऑर्डर अपडेट\nऑर्डर नं.: ${order.orderNumber}\nस्थिति: ${statusLabel}\n\n${itemsText}\n\n• कुल राशि: ₹${order.total}\n• भुगतान: ${order.paymentMethod === 'cod' ? 'कैश ऑन डिलीवरी (COD)' : 'UPI रिकॉर्ड'}\n• डिलीवरी: ${order.deliveryDate} (${order.deliverySlotLabel || order.deliverySlotId})\n• पता: ${order.deliveryAddress}, ${order.deliveryArea}${order.assignedDeliveryName ? `\n• डिलीवरी साथी: ${order.assignedDeliveryName} (${order.assignedDeliveryPhone || ''})` : ''}`
       : `Kamal Doodh Bhandar — Order Update\nOrder No: ${order.orderNumber}\nStatus: ${statusLabel}\n\n${itemsText}\n\n• Total: ₹${order.total}\n• Payment: ${order.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : 'UPI Record'}\n• Delivery: ${order.deliveryDate} (${order.deliverySlotLabel || order.deliverySlotId})\n• Address: ${order.deliveryAddress}, ${order.deliveryArea}${order.assignedDeliveryName ? `\n• Delivery Partner: ${order.assignedDeliveryName} (${order.assignedDeliveryPhone || ''})` : ''}`;
   return `https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`;
+}
+
+export function normalizeWhatsappNumber(input: string, fallback = '917217228823'): string {
+  const digits = input.replace(/\D/g, '');
+  if (digits.length === 10) return `91${digits}`;
+  if (digits.length >= 11 && digits.length <= 15) return digits;
+  return fallback;
+}
+
+export function resolveActiveWhatsapp(
+  cloudWhatsapp?: string,
+  defaultWhatsapp = '917217228823'
+): string {
+  const normalized = normalizeWhatsappNumber(cloudWhatsapp || defaultWhatsapp, defaultWhatsapp);
+  // Protect against pre-upgrade seeded settings/store documents still holding the previous number.
+  if (!cloudWhatsapp || normalized === '918273591522') {
+    return normalizeWhatsappNumber(defaultWhatsapp, '917217228823');
+  }
+  return normalized;
+}
+
+export function formatWhatsappDisplay(whatsappDigits: string): string {
+  const digits = normalizeWhatsappNumber(whatsappDigits);
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  return `+${digits}`;
+}
+
+export function buildErpBackupJson(payload: {
+  exportedAt?: string;
+  products: DairyProduct[];
+  storeSettings: StoreSettingsConfig | Omit<StoreSettingsConfig, 'updatedAt'>;
+  deliverySlots: DeliverySlotConfig[];
+  orders: CloudOrder[];
+  customers: CustomerRecord[];
+}): string {
+  const safeBackup = {
+    schemaVersion: '2.0',
+    app: 'Kamal Doodh Bhandar Cloud ERP',
+    exportedAt: payload.exportedAt || new Date().toISOString(),
+    counts: {
+      products: payload.products.length,
+      deliverySlots: payload.deliverySlots.length,
+      orders: payload.orders.length,
+      customers: payload.customers.length,
+    },
+    storeSettings: {
+      storeNameHi: payload.storeSettings.storeNameHi,
+      storeNameEn: payload.storeSettings.storeNameEn,
+      phonePrimary: payload.storeSettings.phonePrimary,
+      phoneSecondary: payload.storeSettings.phoneSecondary,
+      whatsappPrimary: normalizeWhatsappNumber(payload.storeSettings.whatsappPrimary),
+      addressHi: payload.storeSettings.addressHi || '',
+      addressEn: payload.storeSettings.addressEn || '',
+      upiId: payload.storeSettings.upiId || '',
+      defaultDeliveryCharge: payload.storeSettings.defaultDeliveryCharge,
+      freeDeliveryAbove: payload.storeSettings.freeDeliveryAbove,
+      coupons: payload.storeSettings.coupons || [],
+      onlinePaymentsEnabled: false,
+    },
+    deliverySlots: payload.deliverySlots,
+    products: payload.products.map((p) => ({
+      ...p,
+      // Omit oversized embedded base64 data URIs from JSON backup to keep files lightweight & portable.
+      fallbackSvg: p.fallbackSvg.startsWith('data:') ? '[embedded-svg-omitted]' : p.fallbackSvg,
+      customImage: p.customImage && p.customImage.startsWith('data:') ? undefined : p.customImage,
+    })),
+    orders: payload.orders,
+    customers: payload.customers,
+  };
+  return JSON.stringify(safeBackup, null, 2);
 }
 
 export async function hashConveniencePin(pin: string, existingSalt?: string): Promise<{ hash: string; salt: string }> {

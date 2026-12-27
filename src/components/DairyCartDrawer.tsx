@@ -28,9 +28,11 @@ import {
   DEFAULT_DELIVERY_SLOTS,
   DEFAULT_STORE_SETTINGS,
   evaluateCoupon,
+  formatWhatsappDisplay,
   generateOrderNumber,
   isValidIndianPhone,
   normalizeIndianPhone,
+  resolveActiveWhatsapp,
 } from '../utils/erp';
 
 interface DairyCartDrawerProps {
@@ -75,6 +77,8 @@ export const DairyCartDrawer: React.FC<DairyCartDrawerProps> = ({
   }, [deliverySlots]);
 
   const effectiveSettings = storeSettings || DEFAULT_STORE_SETTINGS;
+  const activeWhatsapp = resolveActiveWhatsapp(effectiveSettings.whatsappPrimary, BRAND_INFO.whatsapp);
+  const activeWhatsappDisplay = formatWhatsappDisplay(activeWhatsapp);
   const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
 
   const [customerName, setCustomerName] = useState(user?.displayName || '');
@@ -176,7 +180,7 @@ export const DairyCartDrawer: React.FC<DairyCartDrawerProps> = ({
       lang === 'hi'
         ? `नमस्ते ${BRAND_INFO.hubTitleHi},\n${orderNumber ? `ऑर्डर नं.: ${orderNumber}\n` : ''}मेरा डेयरी ऑर्डर:\n\n${itemsText}\n\n• उप-योग: ${formatINR(subtotal)}${discountAmount > 0 ? `\n• छूट (${appliedCouponCode}): -${formatINR(discountAmount)}` : ''}\n• डिलीवरी शुल्क: ${formatINR(deliveryCharge)}\n• कुल राशि: ${formatINR(grandTotal)}\n• भुगतान: ${paymentMethod === 'cod' ? 'कैश ऑन डिलीवरी (COD)' : `UPI रिकॉर्ड${paymentRef ? ` (${paymentRef})` : ''}`}\n• तारीख/स्लॉट: ${deliveryDate} · ${slotText}\n• नाम: ${customerName.trim()}\n• मोबाइल: ${normalizeIndianPhone(customerPhone)}\n• पता: ${address.trim()}, ${area.trim()}${note.trim() ? `\n• नोट: ${note.trim()}` : ''}`
         : `Hello ${BRAND_INFO.hubTitleEn},\n${orderNumber ? `Order No: ${orderNumber}\n` : ''}My dairy order:\n\n${itemsText}\n\n• Subtotal: ${formatINR(subtotal)}${discountAmount > 0 ? `\n• Discount (${appliedCouponCode}): -${formatINR(discountAmount)}` : ''}\n• Delivery Fee: ${formatINR(deliveryCharge)}\n• Grand Total: ${formatINR(grandTotal)}\n• Payment: ${paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : `UPI Record${paymentRef ? ` (${paymentRef})` : ''}`}\n• Date/Slot: ${deliveryDate} · ${slotText}\n• Name: ${customerName.trim()}\n• Phone: ${normalizeIndianPhone(customerPhone)}\n• Address: ${address.trim()}, ${area.trim()}${note.trim() ? `\n• Note: ${note.trim()}` : ''}`;
-    return `https://wa.me/${BRAND_INFO.whatsapp}?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/${activeWhatsapp}?text=${encodeURIComponent(text)}`;
   };
 
   const handlePlaceCloudOrder = async () => {
@@ -361,7 +365,7 @@ export const DairyCartDrawer: React.FC<DairyCartDrawerProps> = ({
                 <div className="flex justify-between"><span>Payment</span><span>{confirmedOrder.paymentMethod === 'cod' ? 'COD' : 'UPI Record'}</span></div>
               </div>
               <a
-                href={`https://wa.me/${BRAND_INFO.whatsapp}?text=${encodeURIComponent(
+                href={`https://wa.me/${activeWhatsapp}?text=${encodeURIComponent(
                   `Kamal Doodh Bhandar Order Confirmation: ${confirmedOrder.orderNumber} | Total: Rs.${confirmedOrder.total} | ${confirmedOrder.customerName} (${confirmedOrder.customerPhone}) | ${confirmedOrder.deliveryAddress}, ${confirmedOrder.deliveryArea}`
                 )}`}
                 target="_blank"
@@ -700,8 +704,8 @@ export const DairyCartDrawer: React.FC<DairyCartDrawerProps> = ({
               >
                 <MessageCircle className="w-4 h-4" />
                 {lang === 'hi'
-                  ? `WhatsApp ऑर्डर भेजें (${BRAND_INFO.phone})`
-                  : `Order via WhatsApp (${BRAND_INFO.phone})`}
+                  ? `WhatsApp ऑर्डर भेजें (${activeWhatsappDisplay})`
+                  : `Order via WhatsApp (${activeWhatsappDisplay})`}
               </button>
             </div>
           </div>

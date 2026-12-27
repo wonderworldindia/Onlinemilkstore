@@ -141,14 +141,28 @@ export const ImagesPanelView: React.FC<Props> = ({
             id: 'hd' as ImageSourceFilter,
             label: lang === 'hi' ? 'HD स्टूडियो फ़ोटो' : 'HD Studio Photos',
             value: stats.hd,
-            sub: lang === 'hi' ? 'सभी 13 प्रीमियम शामिल' : 'All 13 featured included',
+            sub:
+              stats.total > 0 && stats.hd + stats.custom >= stats.total
+                ? lang === 'hi'
+                  ? `${stats.total}/${stats.total} पूर्ण HD`
+                  : `${stats.total}/${stats.total} All HD Ready`
+                : lang === 'hi'
+                  ? `${stats.hd}/${stats.total} अपडेटेड`
+                  : `${stats.hd}/${stats.total} updated`,
             icon: <Camera className="w-4 h-4 text-emerald-600" />,
           },
           {
             id: 'svg' as ImageSourceFilter,
             label: lang === 'hi' ? 'स्टूडियो वेक्टर रेंडर' : 'Studio SVG Visuals',
             value: stats.svg,
-            sub: lang === 'hi' ? 'ऑफ़लाइन रेडी कंटेनर' : 'Offline-ready containers',
+            sub:
+              stats.svg === 0
+                ? lang === 'hi'
+                  ? '100% HD फ़ोटो पूर्ण'
+                  : '100% HD complete'
+                : lang === 'hi'
+                  ? 'ऑफ़लाइन रेडी कंटेनर'
+                  : 'Offline-ready containers',
             icon: <Sparkles className="w-4 h-4 text-[var(--ak-brand-secondary)]" />,
           },
           {

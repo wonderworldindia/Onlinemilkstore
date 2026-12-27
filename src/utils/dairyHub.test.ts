@@ -53,7 +53,7 @@ test('variant-aware cart totals calculate price and MRP savings accurately', () 
   assert.equal(res.rows[0].variant.labelEn, '1 L');
 });
 
-test('WhatsApp order and item share links point to 918273591522', () => {
+test('WhatsApp order and item share links point to 917217228823', () => {
   const cart = calculateDairyCart([{ productId: 'akd-020', variantId: '500ml', qty: 1 }], INITIAL_DAIRY_PRODUCTS);
   const url = buildDairyWhatsAppOrderUrl({
     rows: cart.rows,
@@ -65,12 +65,12 @@ test('WhatsApp order and item share links point to 918273591522', () => {
     note: 'Fresh jar',
     lang: 'en',
   });
-  assert.ok(url.startsWith('https://wa.me/918273591522?text='));
+  assert.ok(url.startsWith('https://wa.me/917217228823?text='));
   assert.ok(url.includes('Morning'));
   assert.ok(url.includes('Pure%20Desi%20Ghee'));
 
   const itemUrl = buildDairyItemShareUrl(INITIAL_DAIRY_PRODUCTS[0], INITIAL_DAIRY_PRODUCTS[0].variants[1], 'en');
-  assert.ok(itemUrl.startsWith('https://wa.me/918273591522?text='));
+  assert.ok(itemUrl.startsWith('https://wa.me/917217228823?text='));
 });
 
 test('CSV export, prompt pack JSON, and backup validator work cleanly', () => {

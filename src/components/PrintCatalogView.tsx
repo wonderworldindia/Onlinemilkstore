@@ -56,7 +56,7 @@ export const PrintCatalogView: React.FC<PrintCatalogViewProps> = ({ lang, produc
             </p>
           </div>
           <div className="text-xs font-mono-num text-slate-700 sm:text-right">
-            <div>WhatsApp: +91 {BRAND_INFO.phone}</div>
+            <div>WhatsApp: {BRAND_INFO.whatsappDisplay}</div>
             <div>{BRAND_INFO.email}</div>
             <div>{new Date().toLocaleDateString('en-IN')} · {products.length} Items</div>
           </div>
@@ -101,7 +101,7 @@ export const PrintCatalogView: React.FC<PrintCatalogViewProps> = ({ lang, produc
 
         <footer className="border-t border-slate-200 pt-3 flex flex-wrap justify-between gap-2 text-[11px] text-slate-500">
           <span>{BRAND_INFO.hubTitleEn} · {BRAND_INFO.regionEn}</span>
-          <span>{BRAND_INFO.poweredBy} · +91 {BRAND_INFO.phone}</span>
+          <span>{BRAND_INFO.poweredBy} · WhatsApp: {BRAND_INFO.whatsappDisplay}</span>
         </footer>
       </article>
     </div>

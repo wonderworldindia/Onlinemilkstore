@@ -19,7 +19,7 @@ export function downloadCatalogPdf(products: DairyProduct[]): void {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
   doc.text(`${BRAND_INFO.poweredBy}  |  ${BRAND_INFO.guideEn}`, 14, 21);
-  doc.text(`WhatsApp / Call: +91 ${BRAND_INFO.phone}  |  ${BRAND_INFO.email}  |  ${BRAND_INFO.website}`, 14, 27);
+  doc.text(`WhatsApp: ${BRAND_INFO.whatsappDisplay}  |  Call: +91 ${BRAND_INFO.phone}  |  ${BRAND_INFO.website}`, 14, 27);
 
   doc.setTextColor(30, 41, 59);
   doc.setFontSize(10);

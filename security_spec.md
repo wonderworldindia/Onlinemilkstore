@@ -11,7 +11,7 @@
    - The optional 4-digit Admin PIN hash (`settings/security`) is admin-only read/write and serves strictly as an additional convenience lock *after* verified Firebase Admin authentication — never as primary security.
 5. **PII Isolation & Order Privacy**:
    - Customers may only read and create their own `users/{uid}`, `addresses`, `favorites`, `customers/{uid}`, `orders` (`userId == request.auth.uid`), `payments` (`userId == request.auth.uid`), and `deletionRequests`.
-   - Guests cannot query or write customer PII or cloud orders; guest ordering uses direct WhatsApp (`wa.me/918273591522`).
+   - Guests cannot query or write customer PII or cloud orders; guest ordering uses direct WhatsApp (`wa.me/917217228823`).
 6. **Duplicate Order & Tampering Prevention**:
    - Orders use deterministic client-generated idempotency document IDs (`ord-<idempotencyKey>`), preventing duplicate `create` writes from double-clicks or retries.
    - New orders are strictly pinned to `status == 'new'` and `paymentStatus == 'pending'`.

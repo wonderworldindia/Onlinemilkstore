@@ -167,8 +167,8 @@ export function buildDairyItemShareUrl(
 ): string {
   const text =
     lang === 'hi'
-      ? `${BRAND_INFO.hubTitleHi}\n${product.nameHi} (${variant.labelHi}) — ${formatINR(variant.price)}\n${product.descHi}\nSKU: ${product.sku}\nऑर्डर करें: ${BRAND_INFO.phone} | ${BRAND_INFO.website}`
-      : `${BRAND_INFO.hubTitleEn}\n${product.nameEn} (${variant.labelEn}) — ${formatINR(variant.price)}\n${product.descEn}\nSKU: ${product.sku}\nOrder now: ${BRAND_INFO.phone} | ${BRAND_INFO.website}`;
+      ? `${BRAND_INFO.hubTitleHi}\n${product.nameHi} (${variant.labelHi}) — ${formatINR(variant.price)}\n${product.descHi}\nSKU: ${product.sku}\nऑर्डर करें (WhatsApp): ${BRAND_INFO.whatsappDisplay} | ${BRAND_INFO.website}`
+      : `${BRAND_INFO.hubTitleEn}\n${product.nameEn} (${variant.labelEn}) — ${formatINR(variant.price)}\n${product.descEn}\nSKU: ${product.sku}\nOrder on WhatsApp: ${BRAND_INFO.whatsappDisplay} | ${BRAND_INFO.website}`;
   return `https://wa.me/${BRAND_INFO.whatsapp}?text=${encodeURIComponent(text)}`;
 }
 

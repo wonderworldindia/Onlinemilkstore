@@ -2,16 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildCartFingerprint,
+  buildErpBackupJson,
   buildOrdersCsv,
   calculateDeliveryCharge,
   computeOrderAnalytics,
+  DEFAULT_DELIVERY_SLOTS,
   DEFAULT_STORE_SETTINGS,
   evaluateCoupon,
+  formatWhatsappDisplay,
   isSafeImageUrl,
   isValidIndianPhone,
+  normalizeWhatsappNumber,
+  resolveActiveWhatsapp,
   sanitizePlainText,
 } from './erp';
-import { CloudOrder } from '../types/erp';
+import { CloudOrder, DeliverySlotConfig } from '../types/erp';
 
 const SAMPLE_ORDERS: CloudOrder[] = [
   {
@@ -139,4 +144,49 @@ test('buildCartFingerprint is deterministic within time bucket', () => {
   const a = buildCartFingerprint('u1', items, 'morning-early', '2026-12-25', 60_000);
   const b = buildCartFingerprint('u1', [...items].reverse(), 'morning-early', '2026-12-25', 60_000);
   assert.equal(a, b);
+});
+
+test('normalizeWhatsappNumber, resolveActiveWhatsapp, and formatWhatsappDisplay standardize Indian order numbers', () => {
+  assert.equal(normalizeWhatsappNumber('72172 28823'), '917217228823');
+  assert.equal(normalizeWhatsappNumber('+91 72172 28823'), '917217228823');
+  assert.equal(normalizeWhatsappNumber('invalid'), '917217228823');
+  assert.equal(resolveActiveWhatsapp('918273591522'), '917217228823');
+  assert.equal(resolveActiveWhatsapp('919999888877'), '919999888877');
+  assert.equal(formatWhatsappDisplay('917217228823'), '+91 72172 28823');
+});
+
+test('buildErpBackupJson exports safe portable schema without embedded base64 blobs', () => {
+  const json = buildErpBackupJson({
+    exportedAt: '2026-12-26T00:00:00.000Z',
+    products: [
+      {
+        id: 'akd-001',
+        sku: 'AKD-001',
+        category: 'milk',
+        nameHi: 'फुल क्रीम दूध',
+        nameEn: 'Full Cream Milk',
+        descHi: 'ताज़ा दूध',
+        descEn: 'Fresh milk',
+        containerLabel: 'Glass Bottle',
+        featured: true,
+        inStock: true,
+        variants: [{ id: '1l', labelHi: '1 L', labelEn: '1 L', price: 68 }],
+        imagePrompt: 'Milk bottle',
+        fallbackSvg: 'data:image/svg+xml;base64,ABC',
+        customImage: 'data:image/png;base64,XYZ',
+      },
+    ],
+    storeSettings: DEFAULT_STORE_SETTINGS,
+    deliverySlots: DEFAULT_DELIVERY_SLOTS as DeliverySlotConfig[],
+    orders: SAMPLE_ORDERS,
+    customers: [],
+  });
+  const parsed = JSON.parse(json);
+  assert.equal(parsed.schemaVersion, '2.0');
+  assert.equal(parsed.counts.products, 1);
+  assert.equal(parsed.counts.orders, 2);
+  assert.equal(parsed.storeSettings.whatsappPrimary, '917217228823');
+  assert.equal(parsed.storeSettings.onlinePaymentsEnabled, false);
+  assert.equal(parsed.products[0].fallbackSvg, '[embedded-svg-omitted]');
+  assert.equal(parsed.products[0].customImage, undefined);
 });

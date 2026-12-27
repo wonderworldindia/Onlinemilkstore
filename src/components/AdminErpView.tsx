@@ -56,6 +56,7 @@ import { downloadTextFile, formatINR } from '../utils/dairyHub';
 import {
   buildCustomersCsv,
   buildDeliveryReportCsv,
+  buildErpBackupJson,
   buildOrdersCsv,
   buildOrderWhatsAppMessageUrl,
   buildSalesReportCsv,
@@ -63,11 +64,14 @@ import {
   computeOrderAnalytics,
   DEFAULT_DELIVERY_SLOTS,
   DEFAULT_STORE_SETTINGS,
+  formatWhatsappDisplay,
   hashConveniencePin,
   isSafeImageUrl,
+  normalizeWhatsappNumber,
   ORDER_STATUS_FLOW,
   ORDER_STATUS_META,
   parseOrderDateIso,
+  resolveActiveWhatsapp,
 } from '../utils/erp';
 import { AuthGatePanel } from './AuthGatePanel';
 
@@ -149,10 +153,21 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
   const [draftFee, setDraftFee] = useState(String(storeSettings.defaultDeliveryCharge ?? 20));
   const [draftFreeAbove, setDraftFreeAbove] = useState(String(storeSettings.freeDeliveryAbove ?? 399));
   const [draftUpi, setDraftUpi] = useState(storeSettings.upiId || '8273591522@ybl');
+  const [draftWhatsapp, setDraftWhatsapp] = useState(
+    resolveActiveWhatsapp(storeSettings.whatsappPrimary, BRAND_INFO.whatsapp)
+  );
   const [draftCoupons, setDraftCoupons] = useState<CouponConfig[]>(storeSettings.coupons || DEFAULT_STORE_SETTINGS.coupons);
   const [cCode, setCCode] = useState('');
   const [cVal, setCVal] = useState('25');
   const [cMin, setCMin] = useState('300');
+
+  useEffect(() => {
+    setDraftFee(String(storeSettings.defaultDeliveryCharge ?? 20));
+    setDraftFreeAbove(String(storeSettings.freeDeliveryAbove ?? 399));
+    setDraftUpi(storeSettings.upiId || '8273591522@ybl');
+    setDraftWhatsapp(resolveActiveWhatsapp(storeSettings.whatsappPrimary, BRAND_INFO.whatsapp));
+    setDraftCoupons(storeSettings.coupons || DEFAULT_STORE_SETTINGS.coupons);
+  }, [storeSettings]);
 
   // Slot editor
   const [slotAreasText, setSlotAreasText] = useState('');
@@ -295,6 +310,8 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
 
   const actor = { uid: user.uid, email: user.email || 'admin' };
   const effectiveSlots = deliverySlots.length > 0 ? deliverySlots : (DEFAULT_DELIVERY_SLOTS as DeliverySlotConfig[]);
+  const activeWhatsapp = resolveActiveWhatsapp(storeSettings.whatsappPrimary, BRAND_INFO.whatsapp);
+  const activeWhatsappDisplay = formatWhatsappDisplay(activeWhatsapp);
 
   const handleSeedCatalog = async () => {
     setSeeding(true);
@@ -376,10 +393,22 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
   };
 
   const handleSaveSettings = async () => {
+    const cleanWa = draftWhatsapp.replace(/\D/g, '');
+    if (!(cleanWa.length === 10 || (cleanWa.length >= 11 && cleanWa.length <= 15))) {
+      onNotify('Enter a valid WhatsApp order number (10 digits or with country code).', 'warn');
+      return;
+    }
+    const normalizedWa = normalizeWhatsappNumber(cleanWa);
     try {
       await saveStoreSettings(
         {
-          ...DEFAULT_STORE_SETTINGS,
+          storeNameHi: storeSettings.storeNameHi || DEFAULT_STORE_SETTINGS.storeNameHi,
+          storeNameEn: storeSettings.storeNameEn || DEFAULT_STORE_SETTINGS.storeNameEn,
+          phonePrimary: storeSettings.phonePrimary || DEFAULT_STORE_SETTINGS.phonePrimary,
+          phoneSecondary: storeSettings.phoneSecondary ?? DEFAULT_STORE_SETTINGS.phoneSecondary,
+          whatsappPrimary: normalizedWa,
+          addressHi: storeSettings.addressHi || DEFAULT_STORE_SETTINGS.addressHi,
+          addressEn: storeSettings.addressEn || DEFAULT_STORE_SETTINGS.addressEn,
           defaultDeliveryCharge: Math.max(0, Math.round(Number(draftFee) || 0)),
           freeDeliveryAbove: Math.max(0, Math.round(Number(draftFreeAbove) || 0)),
           upiId: draftUpi.trim() || '8273591522@ybl',
@@ -388,7 +417,8 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
         },
         actor
       );
-      onNotify('Store settings & coupons saved to Firestore.', 'success');
+      setDraftWhatsapp(normalizedWa);
+      onNotify(`Store settings saved (WhatsApp: ${formatWhatsappDisplay(normalizedWa)}).`, 'success');
     } catch (err) {
       onNotify(String(err instanceof Error ? err.message : err), 'error');
     }
@@ -465,6 +495,19 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
       downloadTextFile(buildDeliveryReportCsv(orders), 'kamal-delivery-report.csv', 'text/csv;charset=utf-8');
     }
     onNotify(`Exported ${reportMode} CSV report`, 'success');
+  };
+
+  const handleExportBackupJson = () => {
+    const json = buildErpBackupJson({
+      products: state.products,
+      storeSettings,
+      deliverySlots: effectiveSlots,
+      orders,
+      customers,
+    });
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadTextFile(json, `kamal-dairy-erp-backup-${stamp}.json`, 'application/json;charset=utf-8');
+    onNotify(lang === 'hi' ? 'पूर्ण ERP JSON बैकअप डाउनलोड हुआ।' : 'Full ERP JSON backup downloaded.', 'success');
   };
 
   const tabs: { id: AdminSection; label: string; icon: React.ReactNode }[] = [
@@ -704,7 +747,7 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
                       <Printer className="w-3.5 h-3.5" /> Invoice
                     </button>
                     <a
-                      href={buildOrderWhatsAppMessageUrl(ord, lang)}
+                      href={buildOrderWhatsAppMessageUrl(ord, lang, activeWhatsapp)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="ak-btn-wa inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-semibold"
@@ -978,13 +1021,20 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-2 no-print">
+            <div className="flex flex-wrap items-center gap-2 no-print">
               <button
                 type="button"
                 onClick={handleExportReport}
                 className="ak-btn-purple inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" /> Export CSV
+              </button>
+              <button
+                type="button"
+                onClick={handleExportBackupJson}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ak-brand)]/40 text-[var(--ak-brand)] px-3.5 py-2 text-xs font-semibold cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" /> Backup JSON
               </button>
               <button
                 type="button"
@@ -1000,13 +1050,73 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
             Report preview derived strictly from live store records ({orders.length} cloud orders, {state.products.length} products, {customers.length} customers). Formula-leading CSV cells are safely escaped.
           </div>
           {reportMode === 'stock' && (
-            <div className="text-xs font-mono-num">
-              In stock: {state.products.filter((p) => p.inStock).length} · Out of stock: {state.products.filter((p) => !p.inStock).length}
+            <div className="overflow-x-auto space-y-2">
+              <div className="text-xs font-mono-num">
+                In stock: {state.products.filter((p) => p.inStock).length} · Out of stock: {state.products.filter((p) => !p.inStock).length} · Low stock alerts: {lowStockProducts.length}
+              </div>
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--ak-border)] text-left text-[var(--ak-ink-soft)]">
+                    <th className="py-1.5">SKU</th>
+                    <th className="py-1.5">Product</th>
+                    <th className="py-1.5">Category</th>
+                    <th className="py-1.5 text-right">From Rate</th>
+                    <th className="py-1.5 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--ak-border)]/60">
+                  {state.products.map((p) => (
+                    <tr key={p.id}>
+                      <td className="py-1.5 font-mono-num">{p.sku}</td>
+                      <td className="py-1.5 font-medium">{lang === 'hi' ? p.nameHi : p.nameEn}</td>
+                      <td className="py-1.5 capitalize text-[var(--ak-ink-muted)]">{p.category}</td>
+                      <td className="py-1.5 text-right font-mono-num">{formatINR(Math.min(...p.variants.map((v) => v.price)))}</td>
+                      <td className={`py-1.5 text-right font-semibold ${p.inStock ? 'text-[var(--ak-ok)]' : 'text-[var(--ak-bad)]'}`}>
+                        {p.inStock ? 'In Stock' : 'Out'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
           {(reportMode === 'daily' || reportMode === 'monthly') && (
-            <div className="text-xs font-mono-num">
-              Today sales: {formatINR(analytics.todaySales)} ({analytics.todayOrders} orders) · Monthly sales: {formatINR(analytics.monthlySales)}
+            <div className="space-y-2">
+              <div className="text-xs font-mono-num">
+                Today sales: {formatINR(analytics.todaySales)} ({analytics.todayOrders} orders) · Monthly sales: {formatINR(analytics.monthlySales)} · Delivered: {analytics.deliveredOrders} · Cancelled: {analytics.cancelledOrders}
+              </div>
+              {analytics.bestSellers.length > 0 && (
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-[var(--ak-border)] text-left text-[var(--ak-ink-soft)]">
+                      <th className="py-1.5">SKU</th>
+                      <th className="py-1.5">Best Seller</th>
+                      <th className="py-1.5 text-right">Qty</th>
+                      <th className="py-1.5 text-right">Revenue</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--ak-border)]/60">
+                    {analytics.bestSellers.map((b) => (
+                      <tr key={b.sku}>
+                        <td className="py-1.5 font-mono-num">{b.sku}</td>
+                        <td className="py-1.5">{b.nameEn}</td>
+                        <td className="py-1.5 text-right font-mono-num">{b.qtySold}</td>
+                        <td className="py-1.5 text-right font-mono-num font-semibold">{formatINR(b.revenue)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          )}
+          {reportMode === 'customers' && (
+            <div className="text-xs text-[var(--ak-ink-muted)]">
+              Registered cloud customers: <strong className="font-mono-num text-[var(--ak-ink)]">{customers.length}</strong> · Account deletion requests: <strong className="font-mono-num text-[var(--ak-ink)]">{deletionReqs.length}</strong>
+            </div>
+          )}
+          {(reportMode === 'orders' || reportMode === 'delivery') && (
+            <div className="text-xs text-[var(--ak-ink-muted)]">
+              Active orders: <strong className="font-mono-num text-[var(--ak-ink)]">{orders.filter((o) => o.status !== 'cancelled').length}</strong> · Total recorded: <strong className="font-mono-num text-[var(--ak-ink)]">{orders.length}</strong>
             </div>
           )}
         </div>
@@ -1016,8 +1126,8 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
       {section === 'security' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div className="ak-card rounded-2xl p-5 space-y-4">
-            <h2 className="text-sm font-bold">Delivery Fees, Coupons & UPI Record</h2>
-            <div className="grid grid-cols-3 gap-2">
+            <h2 className="text-sm font-bold">Delivery Fees, WhatsApp, Coupons & UPI Record</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <label className="text-xs space-y-1">
                 <span className="text-[var(--ak-ink-muted)]">Delivery Fee ₹</span>
                 <input type="number" value={draftFee} onChange={(e) => setDraftFee(e.target.value)} className="ak-input w-full rounded-xl px-3 py-2 text-xs font-mono-num" />
@@ -1029,6 +1139,10 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
               <label className="text-xs space-y-1">
                 <span className="text-[var(--ak-ink-muted)]">UPI ID</span>
                 <input value={draftUpi} onChange={(e) => setDraftUpi(e.target.value)} className="ak-input w-full rounded-xl px-3 py-2 text-xs" />
+              </label>
+              <label className="text-xs space-y-1">
+                <span className="text-[var(--ak-ink-muted)]">WhatsApp Order No.</span>
+                <input value={draftWhatsapp} onChange={(e) => setDraftWhatsapp(e.target.value)} placeholder="917217228823" className="ak-input w-full rounded-xl px-3 py-2 text-xs font-mono-num" />
               </label>
             </div>
             <div className="flex gap-2">
@@ -1162,7 +1276,7 @@ export const AdminErpView: React.FC<AdminErpViewProps> = ({
             <div className="flex justify-between border-b pb-3">
               <div>
                 <h3 className="font-display text-lg font-bold">{BRAND_INFO.brandName}</h3>
-                <p className="text-xs text-slate-600">कमल दूध भण्डार · Ph: {BRAND_INFO.phone}, {BRAND_INFO.phoneSecondary}</p>
+                <p className="text-xs text-slate-600">कमल दूध भण्डार · Call: {BRAND_INFO.phone}, {BRAND_INFO.phoneSecondary} · WhatsApp: {activeWhatsappDisplay}</p>
               </div>
               <div className="text-right text-xs font-mono-num">
                 <div className="font-bold">{invoiceOrder.orderNumber}</div>

@@ -35,7 +35,8 @@ export const BRAND_INFO = {
   guideHi: 'मार्गदर्शन: विश्वेन्द्र सर',
   phone: '8273591522',
   phoneSecondary: '7217228823',
-  whatsapp: '918273591522',
+  whatsapp: '917217228823',
+  whatsappDisplay: '+91 72172 28823',
   email: 'realclassesguruji@gmail.com',
   regionEn: 'UP / Agra Fresh Market Rates',
   regionHi: 'यूपी / आगरा ताज़ा बाज़ार भाव',
@@ -120,6 +121,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a condensation-beaded royal blue dairy toned milk pouch and half-filled clear drinking glass on bright off-white stone surface, crisp clean daylight, commercial quality, no logos or text.',
+    photoUrl: publicAsset('src/assets/images/product_toned_milk_1798275494406.jpg'),
     fallbackSvg: DAIRY_SVGS.tonedMilk,
   },
   {
@@ -139,6 +141,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a slim chilled double toned milk pouch next to a minimalist tall glass of pure milk on crisp white quartz countertop, soft cool studio side light, airy healthy aesthetic, no text.',
+    photoUrl: publicAsset('src/assets/images/product_double_toned_1798275491579.jpg'),
     fallbackSvg: DAIRY_SVGS.doubleTonedMilk,
   },
   {
@@ -199,6 +202,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a chilled glass bottle filled with golden saffron almond kesar badam milk topped with crushed pistachios and saffron strands, condensation droplets, neutral bright backdrop, crisp commercial photography, no text.',
+    photoUrl: publicAsset('src/assets/images/product_kesar_badam_milk_1798275495623.jpg'),
     fallbackSvg: DAIRY_SVGS.flavouredMilk,
   },
 
@@ -220,6 +224,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a clean white-and-blue curd pouch beside a glossy ceramic bowl filled with thick spoonable white Indian dahi on marble, soft morning daylight, ultra sharp food photography, no text.',
+    photoUrl: publicAsset('src/assets/images/product_curd_pouch_1798275495855.jpg'),
     fallbackSvg: DAIRY_SVGS.curdPouch,
   },
   {
@@ -260,6 +265,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a tall frosted glass tumbler of fresh frothy white plain buttermilk chaach with tiny water condensation droplets on cool off-white stone surface, crisp natural side lighting, minimalist style, no text.',
+    photoUrl: publicAsset('src/assets/images/product_plain_chaach_1798275495014.jpg'),
     fallbackSvg: DAIRY_SVGS.plainChaach,
   },
   {
@@ -280,6 +286,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a chilled tall glass of frothy Indian masala chaas sprinkled with roasted cumin powder, green mint sprig, and finely chopped coriander on clean travertine stone, bright soft studio light, no text.',
+    photoUrl: publicAsset('src/assets/images/product_masala_chaas_1798275495469.jpg'),
     fallbackSvg: DAIRY_SVGS.masalaChaas,
   },
   {
@@ -383,6 +390,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of golden square cheese slices fanned cleanly on a white ceramic platter with soft edges and crisp lighting on a bright neutral kitchen surface, commercial grocery aesthetic, no text.',
+    photoUrl: publicAsset('src/assets/images/product_cheese_slices_1798275661592.jpg'),
     fallbackSvg: DAIRY_SVGS.cheeseSlices,
   },
   {
@@ -423,6 +431,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of an open white dairy cheese spread tub with creamy pale-gold swirls and a brushed steel butter knife beside toasted sourdough on clean stone, bright modern grocery photography, no text.',
+    photoUrl: publicAsset('src/assets/images/product_cheese_spread_1798275661407.jpg'),
     fallbackSvg: DAIRY_SVGS.cheeseSpread,
   },
   {
@@ -442,6 +451,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a sleek white-and-royal-blue dairy cream carton pouring silky smooth white fresh cream into a matte ceramic bowl on bright white stone surface, crisp soft studio lighting, no text.',
+    photoUrl: publicAsset('src/assets/images/product_fresh_cream_1798275661932.jpg'),
     fallbackSvg: DAIRY_SVGS.freshCream,
   },
   {
@@ -461,6 +471,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a gleaming stainless steel katori bowl piled high with thick layered ivory-white fresh Indian malai cream on bright pale stone background, soft morning window light, authentic dairy styling, no text.',
+    photoUrl: publicAsset('src/assets/images/product_fresh_malai_1798275662466.jpg'),
     fallbackSvg: DAIRY_SVGS.freshMalai,
   },
 
@@ -545,6 +556,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of fluffy freshly churned white unsalted Indian makkhan butter mounded neatly inside a deep royal-blue ceramic bowl rimmed in thin gold on clean bright marble, crisp soft natural daylight, no text.',
+    photoUrl: publicAsset('src/assets/images/product_white_butter_1798275659714.jpg'),
     fallbackSvg: DAIRY_SVGS.whiteButter,
   },
 
@@ -588,6 +600,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of a sleek matte white-and-purple dairy milk powder foil pouch beside a polished steel scoop filled with fine ivory milk powder on clean neutral stone, bright diffused lighting, sharp detail, no text.',
+    photoUrl: publicAsset('src/assets/images/product_milk_powder_1798275663873.jpg'),
     fallbackSvg: DAIRY_SVGS.milkPowder,
   },
   {
@@ -607,6 +620,7 @@ export const INITIAL_DAIRY_PRODUCTS: DairyProduct[] = [
     ],
     imagePrompt:
       'Studio product photography of an open brushed tin can of rich golden-ivory sweetened condensed milk with a thick glossy ribbon dripping from a metal spoon onto a white ceramic saucer, neutral bright studio backdrop, no text.',
+    photoUrl: publicAsset('src/assets/images/product_condensed_milk_1798275985306.jpg'),
     fallbackSvg: DAIRY_SVGS.condensedMilk,
   },
   {
